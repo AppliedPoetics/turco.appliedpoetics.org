@@ -1,3 +1,9 @@
+.turco-principles,
+.turco-principles__statement h2,
+.turco-principles__rules p {
+  color: var(--ap-ink);
+}
+
 .turco-live {
   scroll-margin-top: 1.5rem;
 }

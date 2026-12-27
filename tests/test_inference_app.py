@@ -203,7 +203,13 @@ def test_explainer_is_served_at_root_with_local_assets():
     assert "bracketedChoice" in script.text
     assert "Math.random" in script.text
     assert "The Red Wheelbarrow" in script.text
-    assert app.get("/assets/homepage.css").status_code == 200
+    stylesheet = app.get("/assets/homepage.css")
+    assert stylesheet.status_code == 200
+    assert (
+        ".turco-principles,\n.turco-principles__statement h2,\n"
+        ".turco-principles__rules p {\n  color: var(--ap-ink);\n}"
+        in stylesheet.text
+    )
 
 
 def test_openapi_documents_request_and_response_contracts():

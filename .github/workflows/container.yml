@@ -76,4 +76,4 @@ jobs:
           token: ${{ secrets.DIGITALOCEAN_API_KEY }}
 
       - name: Deploy current main to App Platform
-        run: doctl apps create-deployment "$DIGITALOCEAN_APP_ID" --force-build
+        run: doctl apps create-deployment "$DIGITALOCEAN_APP_ID" --force-rebuild --wait

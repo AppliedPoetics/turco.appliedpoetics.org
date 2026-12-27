@@ -35,8 +35,9 @@ Platform pulls the current commit rather than a cached earlier revision.
 
 Every push to `main` runs `.github/workflows/container.yml`. After the API image
 is built and published successfully, the workflow's `deploy` job runs
-`doctl apps create-deployment "$DIGITALOCEAN_APP_ID" --force-build`. A manual
-`workflow_dispatch` run follows the same publish-then-deploy path. Deployment
+`doctl apps create-deployment "$DIGITALOCEAN_APP_ID" --force-rebuild --wait`. A
+manual `workflow_dispatch` run follows the same publish-then-deploy path. The
+`--wait` flag makes the job wait for App Platform to finish, and deployment
 requests are serialized by the workflow's existing `main` concurrency group.
 
 The job authenticates with the repository's `DIGITALOCEAN_API_KEY` Actions

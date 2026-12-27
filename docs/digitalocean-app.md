@@ -27,10 +27,13 @@ The script reads `.do/app.json`, injects `DO_TURCO_ACCESS` and `DO_TURCO_SECRET`
 as encrypted runtime-only App Platform secrets, and authenticates with
 `DIGITALOCEAN_API_KEY`. The app uses DigitalOcean's generic public-Git source
 integration. After pushing changes to `main`, rerun the deployment script to
-roll them out without changing the stored secrets.
+roll them out without changing the stored secrets. Existing apps are deployed
+with `force_build: true` so App Platform pulls the current commit rather than a
+cached earlier revision.
 
 The app uses a dedicated 4 vCPU / 16 GiB instance and listens on port 8000. The
-health check allows 15 minutes for the initial model download and model load.
+health check allows two minutes before its first probe, then retries for another
+two minutes if the model is still downloading or loading.
 
 ## API
 

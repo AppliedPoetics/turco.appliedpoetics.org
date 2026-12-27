@@ -56,7 +56,19 @@ def main() -> None:
     else:
         result = api_request("/apps", token, method="POST", payload={"spec": spec})
     app = result["app"]
-    deployment = app.get("active_deployment") or app.get("in_progress_deployment") or {}
+    if existing:
+        # Spec updates can reuse the revision cached at app creation. Explicitly
+        # create a forced deployment so every update pulls the current main branch.
+        deployment = api_request(
+            f"/apps/{app['id']}/deployments",
+            token,
+            method="POST",
+            payload={"force_build": True},
+        )["deployment"]
+    else:
+        deployment = (
+            app.get("active_deployment") or app.get("in_progress_deployment") or {}
+        )
     print(
         json.dumps(
             {

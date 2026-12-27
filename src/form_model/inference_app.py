@@ -34,6 +34,12 @@ _SYLLABLE_COUNT_QUESTIONS = (
         r"Does line (?P<line>[1-9]\d*) have (?P<count>\d+) syllables\?"
     ),
 )
+_OPEN_SYLLABLE_COUNT_QUESTIONS = (
+    re.compile(r"How many syllables does line (?P<line>[1-9]\d*) contain\?"),
+    re.compile(r"How many syllables are in line (?P<line>[1-9]\d*)\?"),
+    re.compile(r"How many syllables are there in line (?P<line>[1-9]\d*)\?"),
+    re.compile(r"What is the syllable count of line (?P<line>[1-9]\d*)\?"),
+)
 
 
 class OptionPayload(BaseModel):
@@ -63,6 +69,22 @@ def _syllable_count_statement(question: QuestionPayload) -> tuple[int, int] | No
         match = pattern.fullmatch(question.text)
         if match is not None:
             return int(match.group("line")), int(match.group("count"))
+    return None
+
+
+def _open_syllable_count_question(question: QuestionPayload) -> int | None:
+    """Recognize a numeric-choice request for a line's observed syllable count."""
+    identifiers = [option.id for option in question.options]
+    if (
+        question.type != "choice"
+        or len(identifiers) < 2
+        or any(re.fullmatch(r"0|[1-9]\d*", identifier) is None for identifier in identifiers)
+    ):
+        return None
+    for pattern in _OPEN_SYLLABLE_COUNT_QUESTIONS:
+        match = pattern.fullmatch(question.text)
+        if match is not None:
+            return int(match.group("line"))
     return None
 
 
@@ -354,9 +376,13 @@ def create_app(
         statements = [
             _syllable_count_statement(question) for question in request.questions
         ]
+        open_count_lines = [
+            _open_syllable_count_question(question) for question in request.questions
+        ]
         observed_counts: dict[int, int] = {}
-        if analyzer is not None and any(
-            statement is not None for statement in statements
+        if analyzer is not None and (
+            any(statement is not None for statement in statements)
+            or any(line is not None for line in open_count_lines)
         ):
             try:
                 record = analyzer.analyze(
@@ -372,7 +398,9 @@ def create_app(
                 logger.exception("Syllable analysis failed; using model predictions")
 
         response_predictions = []
-        for item, statement in zip(predictions, statements, strict=True):
+        for item, statement, open_count_line in zip(
+            predictions, statements, open_count_lines, strict=True
+        ):
             response = {
                 "question_key": item["question_key"],
                 "question_type": item["question_type"],
@@ -399,6 +427,23 @@ def create_app(
                         "stated_syllables": stated,
                     },
                 )
+            elif open_count_line is not None and open_count_line in observed_counts:
+                observed = observed_counts[open_count_line]
+                answer = str(observed)
+                if answer in item["probabilities"]:
+                    response.update(
+                        predicted=answer,
+                        probabilities={
+                            identifier: float(identifier == answer)
+                            for identifier in item["probabilities"]
+                        },
+                        answer_source="analyzer",
+                        evidence={
+                            "rule": "syllable_count",
+                            "line": open_count_line,
+                            "observed_syllables": observed,
+                        },
+                    )
             response_predictions.append(response)
         return {
             "run_id": manifest.get("run_id", "unknown"),

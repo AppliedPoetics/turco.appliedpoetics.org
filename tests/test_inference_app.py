@@ -73,9 +73,11 @@ def test_prediction_envelope_uses_question_options_and_omits_targets():
 
 
 def test_syllable_questions_use_analyzer_evidence_for_true_and_false_answers():
+    predictor = FakePredictor()
+    predictor.collator = SimpleNamespace(max_options=16)
     app = TestClient(
         create_app(
-            FakePredictor(),
+            predictor,
             {"run_id": "test-run"},
             analyzer=FormAnalyzer(),
         )
@@ -91,28 +93,40 @@ to move, from mouth to ear, from ear to the amen of tarrying."""
         json={
             "poem": poem,
             "questions": [
+                *[
+                    {
+                        "key": f"line_1_syllables_{count}",
+                        "type": "noul",
+                        "text": f"Does line 1 contain exactly {count} syllables?",
+                        "options": [
+                            {"id": "true", "text": "True"},
+                            {"id": "false", "text": "False"},
+                        ],
+                    }
+                    for count in (10, 16)
+                ],
                 {
-                    "key": f"line_1_syllables_{count}",
-                    "type": "noul",
-                    "text": f"Does line 1 contain exactly {count} syllables?",
+                    "key": "line_1_syllable_count_open",
+                    "type": "choice",
+                    "text": "How many syllables are in line 1?",
                     "options": [
-                        {"id": "true", "text": "True"},
-                        {"id": "false", "text": "False"},
+                        {"id": str(count), "text": str(count)}
+                        for count in (9, 10, 16, 17)
                     ],
-                }
-                for count in (10, 16)
+                },
             ],
         },
     )
 
     assert response.status_code == 200
     predictions = response.json()["predictions"]
-    assert [item["predicted"] for item in predictions] == ["false", "true"]
+    assert [item["predicted"] for item in predictions] == ["false", "true", "16"]
     assert [item["probabilities"] for item in predictions] == [
         {"true": 0.0, "false": 1.0},
         {"true": 1.0, "false": 0.0},
+        {"9": 0.0, "10": 0.0, "16": 1.0, "17": 0.0},
     ]
-    for item, stated in zip(predictions, (10, 16), strict=True):
+    for item, stated in zip(predictions[:2], (10, 16), strict=True):
         assert item["answer_source"] == "analyzer"
         assert item["evidence"] == {
             "rule": "syllable_count",
@@ -120,6 +134,12 @@ to move, from mouth to ear, from ear to the amen of tarrying."""
             "observed_syllables": 16,
             "stated_syllables": stated,
         }
+    assert predictions[2]["answer_source"] == "analyzer"
+    assert predictions[2]["evidence"] == {
+        "rule": "syllable_count",
+        "line": 1,
+        "observed_syllables": 16,
+    }
 
 
 class FakeProposalService:
@@ -179,6 +199,8 @@ def test_explainer_is_served_at_root_with_local_assets():
     script = app.get("/assets/homepage.js")
     assert script.status_code == 200
     assert 'fetch("/v1/predict"' in script.text
+    assert "OPEN_COUNT_PATTERNS" in script.text
+    assert "bracketedChoice" in script.text
     assert "Math.random" in script.text
     assert "The Red Wheelbarrow" in script.text
     assert app.get("/assets/homepage.css").status_code == 200

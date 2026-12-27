@@ -77,11 +77,12 @@ tokens per question triple.
 
 The OpenAPI response schema and examples describe the `run_id` and `predictions`
 envelope. Probabilities for each question sum to 1 subject to floating-point
-rounding. Canonical true/false line-syllable questions are checked by the symbolic
-analyzer; these responses have `answer_source: "analyzer"`, hard 0/1 distributions,
-and evidence containing the observed and stated counts. Other responses use the
-calibrated model and have `answer_source: "model"`. The illustrative values in
-documentation are not evaluation claims.
+rounding. Canonical true/false line-syllable questions and open syllable-count
+questions with numeric choices are checked by the symbolic analyzer when the
+observed count is available among the options. These responses have
+`answer_source: "analyzer"`, hard 0/1 distributions, and observed-count evidence.
+Other responses use the calibrated model and have `answer_source: "model"`. The
+illustrative values in documentation are not evaluation claims.
 
 ## Form proposals
 

@@ -63,6 +63,73 @@ Petals on a wet, black bough.`,
     },
   ];
 
+  const TRUE_FALSE_OPTIONS = [
+    { id: "true", text: "True", criteria: "The statement is correct." },
+    { id: "false", text: "False", criteria: "The statement is not correct." },
+  ];
+
+  const STRESS_OPTIONS = [
+    { id: "iambic", text: "Iambic", criteria: "Predominantly unstressed–stressed feet." },
+    { id: "trochaic", text: "Trochaic", criteria: "Predominantly stressed–unstressed feet." },
+    { id: "anapestic", text: "Anapestic", criteria: "Predominantly two unstressed syllables followed by a stressed syllable." },
+    { id: "dactylic", text: "Dactylic", criteria: "Predominantly a stressed syllable followed by two unstressed syllables." },
+    { id: "irregular", text: "No single dominant pattern", criteria: "No single foot type accounts for the line best." },
+  ];
+
+  const OPEN_COUNT_PATTERNS = [
+    /^How many syllables does line ([1-9]\d*) contain\?$/i,
+    /^How many syllables are in line ([1-9]\d*)\?$/i,
+    /^How many syllables are there in line ([1-9]\d*)\?$/i,
+    /^What is the syllable count of line ([1-9]\d*)\?$/i,
+  ];
+
+  function numericOptions() {
+    return Array.from({ length: 16 }, (_, index) => {
+      const count = index + 1;
+      return { id: String(count), text: String(count), criteria: `The line has ${count} syllables.` };
+    });
+  }
+
+  function bracketedChoice(question) {
+    const match = question.match(/\s*\[([^\]]+)]\s*$/);
+    if (!match) return null;
+    const text = question.slice(0, match.index).trim();
+    const labels = match[1].split(/[,|]/).map((label) => label.trim()).filter(Boolean);
+    if (!text || labels.length < 2 || labels.length > 16) return null;
+    const options = labels.map((label, index) => {
+      const standard = STRESS_OPTIONS.find((option) => option.text.toLowerCase() === label.toLowerCase());
+      return {
+        id: /^\d+$/.test(label) ? label : `option_${index + 1}`,
+        text: label,
+        criteria: standard?.criteria || "",
+      };
+    });
+    return { type: "choice", text, options };
+  }
+
+  function buildQuestion(question) {
+    const key = `homepage_${Date.now()}`;
+    const custom = bracketedChoice(question);
+    if (custom) return { key, ...custom };
+
+    for (const pattern of OPEN_COUNT_PATTERNS) {
+      const match = question.match(pattern);
+      if (match) {
+        return {
+          key,
+          type: "choice",
+          text: `How many syllables are in line ${match[1]}?`,
+          options: numericOptions(),
+        };
+      }
+    }
+
+    if (/^(?:Which|What) stress pattern .*\?$/i.test(question)) {
+      return { key, type: "choice", text: question, options: STRESS_OPTIONS };
+    }
+    return { key, type: "noul", text: question, options: TRUE_FALSE_OPTIONS };
+  }
+
   const poemTitle = document.querySelector("#poem-title");
   const poemAuthor = document.querySelector("#poem-author");
   const poemRights = document.querySelector("#poem-rights");
@@ -93,25 +160,31 @@ Petals on a wet, black bough.`,
     return Number.isFinite(value) ? `${Math.round(value * 100)}%` : "—";
   }
 
-  function addAnswer(prediction) {
+  function addAnswer(prediction, question) {
     const predicted = String(prediction.predicted || "Unknown");
-    const label = predicted.charAt(0).toUpperCase() + predicted.slice(1);
+    const optionText = question.options.find((option) => option.id === prediction.predicted)?.text;
+    const label = optionText || predicted.charAt(0).toUpperCase() + predicted.slice(1);
     const confidence = prediction.probabilities?.[prediction.predicted];
     const message = addMessage("assistant", "");
 
     const answer = document.createElement("strong");
     answer.className = "turco-chat-message__answer";
-    answer.textContent = `${label} · ${formatPercent(confidence)}`;
+    const answerLabel = prediction.evidence?.rule === "syllable_count" && prediction.question_type === "choice" ? `${label} syllables` : label;
+    answer.textContent = `${answerLabel} · ${formatPercent(confidence)}`;
     message.append(answer);
 
     const meta = document.createElement("small");
     meta.className = "turco-chat-message__meta";
     const evidence = prediction.evidence;
     if (prediction.answer_source === "analyzer" && evidence) {
-      meta.textContent = `Analyzer evidence · Line ${evidence.line} has ${evidence.observed_syllables} syllables; the question stated ${evidence.stated_syllables}.`;
+      const comparison = evidence.stated_syllables === undefined ? "" : `; the question stated ${evidence.stated_syllables}`;
+      meta.textContent = `Analyzer evidence · Line ${evidence.line} has ${evidence.observed_syllables} syllables${comparison}.`;
     } else {
       const probabilities = Object.entries(prediction.probabilities || {})
-        .map(([id, value]) => `${id} ${formatPercent(value)}`)
+        .map(([id, value]) => {
+          const text = question.options.find((option) => option.id === id)?.text || id;
+          return `${text} ${formatPercent(value)}`;
+        })
         .join(" · ");
       meta.textContent = probabilities ? `Calibrated model reading · ${probabilities}` : "Model reading";
     }
@@ -129,7 +202,7 @@ Petals on a wet, black bough.`,
     chatLog.replaceChildren();
     addMessage(
       "assistant",
-      `You’re reading “${poems[currentIndex].title}.” Ask a yes/no question about its syllables, stress, rhyme, repetition, or form.`,
+      `You’re reading “${poems[currentIndex].title}.” Ask yes/no or open questions about its structure. Add choices in brackets for other comparisons.`,
     );
   }
 
@@ -154,6 +227,7 @@ Petals on a wet, black bough.`,
   async function askQuestion(question) {
     if (pending) return;
     const poem = poems[currentIndex];
+    const requestQuestion = buildQuestion(question);
     addMessage("user", question);
     questionInput.value = "";
 
@@ -169,15 +243,7 @@ Petals on a wet, black bough.`,
         signal: controller.signal,
         body: JSON.stringify({
           poem: poem.text,
-          questions: [{
-            key: `homepage_${Date.now()}`,
-            type: "noul",
-            text: question,
-            options: [
-              { id: "true", text: "True", criteria: "The statement is correct." },
-              { id: "false", text: "False", criteria: "The statement is not correct." },
-            ],
-          }],
+          questions: [requestQuestion],
         }),
       });
       if (!response.ok) throw new Error(`Turco returned ${response.status}`);
@@ -185,7 +251,7 @@ Petals on a wet, black bough.`,
       const prediction = result.predictions?.[0];
       if (!prediction) throw new Error("Turco returned no prediction");
       pendingMessage.remove();
-      addAnswer(prediction);
+      addAnswer(prediction, requestQuestion);
     } catch (error) {
       if (error.name === "AbortError") return;
       pendingMessage.remove();

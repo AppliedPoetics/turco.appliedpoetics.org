@@ -172,22 +172,23 @@ html{scroll-behavior:smooth}.turco-page{--turco-gutter:clamp(1.25rem, 4vw, 4rem)
       <button class="turco-live__new" id="new-poem" type="button">Try another poem <span aria-hidden="true">↻</span></button>
     </section>
     <section class="turco-live__chat" aria-labelledby="chat-title">
-      <div class="turco-live__meta"><h2 id="chat-title">Ask Turco</h2><span>Yes/no structural questions</span></div>
+      <div class="turco-live__meta"><h2 id="chat-title">Ask Turco</h2><span>Structural questions</span></div>
       <div class="turco-live__log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions">
-        <div class="turco-chat-message turco-chat-message--assistant">Ask about this poem’s syllables, stress, rhyme, repetition, or form.</div>
+        <div class="turco-chat-message turco-chat-message--assistant">Ask yes/no or open questions about this poem’s structure. Add choices in brackets for other comparisons.</div>
       </div>
       <div class="turco-live__starters" aria-label="Question starters">
         <button class="turco-live__starter" type="button" data-question="Does line 1 contain exactly 10 syllables?">Line 1: 10 syllables?</button>
-        <button class="turco-live__starter" type="button" data-question="Does line 1 scan as -+-+-+-+-+?">Line 1: iambic pentameter?</button>
+        <button class="turco-live__starter" type="button" data-question="How many syllables are in line 1?">Line 1: how many syllables?</button>
+        <button class="turco-live__starter" type="button" data-question="Which stress pattern best describes line 1?">Line 1: which stress pattern?</button>
         <button class="turco-live__starter" type="button" data-question="Do lines 1 and 3 belong to the same rhyme group?">Lines 1 &amp; 3: same rhyme?</button>
       </div>
       <form class="turco-live__form" id="question-form">
         <label for="question-input">Your structural question</label>
         <div class="turco-live__input-row">
-          <textarea class="turco-live__input" id="question-input" rows="2" maxlength="512" required placeholder="Does line 1 contain exactly 10 syllables?"></textarea>
+          <textarea class="turco-live__input" id="question-input" rows="2" maxlength="512" required placeholder="How many syllables are in line 1?"></textarea>
           <button class="turco-live__ask" id="ask-button" type="submit">Ask</button>
         </div>
-        <p class="turco-live__hint">Ask a yes/no question. Enter to send · Shift + Enter for a new line.</p>
+        <p class="turco-live__hint">Ask yes/no or open count/stress questions. Add [choice one, choice two] for other comparisons. Enter to send · Shift + Enter for a new line.</p>
       </form>
     </section>
   </div>

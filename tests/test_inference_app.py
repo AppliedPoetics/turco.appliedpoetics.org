@@ -3,6 +3,7 @@ from typing import ClassVar
 
 from fastapi.testclient import TestClient
 
+from form_model.analyzer import FormAnalyzer
 from form_model.inference_app import create_app
 
 
@@ -66,7 +67,59 @@ def test_prediction_envelope_uses_question_options_and_omits_targets():
         "true": 0.65,
         "false": 0.35,
     }
+    assert payload["predictions"][0]["answer_source"] == "model"
+    assert payload["predictions"][0]["evidence"] is None
     assert "target" not in response.text
+
+
+def test_syllable_questions_use_analyzer_evidence_for_true_and_false_answers():
+    app = TestClient(
+        create_app(
+            FakePredictor(),
+            {"run_id": "test-run"},
+            analyzer=FormAnalyzer(),
+        )
+    )
+    poem = """Like a wind going in the tops of the sessile oak, the holm oak,
+the living harp, the dead harp. Debt’s fingers
+sparkle as they play, as if they wore rings. They wear nothing.
+I’m watching, I’m listening for the curse they remove from the air.
+The air that spoke to us kindly, or allowed kind words
+to move, from mouth to ear, from ear to the amen of tarrying."""
+    response = app.post(
+        "/v1/predict",
+        json={
+            "poem": poem,
+            "questions": [
+                {
+                    "key": f"line_1_syllables_{count}",
+                    "type": "noul",
+                    "text": f"Does line 1 contain exactly {count} syllables?",
+                    "options": [
+                        {"id": "true", "text": "True"},
+                        {"id": "false", "text": "False"},
+                    ],
+                }
+                for count in (10, 16)
+            ],
+        },
+    )
+
+    assert response.status_code == 200
+    predictions = response.json()["predictions"]
+    assert [item["predicted"] for item in predictions] == ["false", "true"]
+    assert [item["probabilities"] for item in predictions] == [
+        {"true": 0.0, "false": 1.0},
+        {"true": 1.0, "false": 0.0},
+    ]
+    for item, stated in zip(predictions, (10, 16), strict=True):
+        assert item["answer_source"] == "analyzer"
+        assert item["evidence"] == {
+            "rule": "syllable_count",
+            "line": 1,
+            "observed_syllables": 16,
+            "stated_syllables": stated,
+        }
 
 
 class FakeProposalService:

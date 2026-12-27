@@ -3,7 +3,7 @@
   "info": {
     "title": "Turco Formalism Inference API",
     "summary": "Auditable structural analysis of poetry and poetic forms.",
-    "description": "Answer typed questions about poems with calibrated probabilities, inspect immutable model provenance, and propose poetic forms with structural evidence. The service does not generate poems and does not accept evaluation targets as inference inputs.",
+    "description": "Answer typed questions with calibrated model probabilities or explicit analyzer evidence, inspect immutable model provenance, and propose poetic forms with structural evidence. The service does not generate poems and does not accept evaluation targets as inference inputs.",
     "contact": {
       "name": "Applied Poetics",
       "url": "https://appliedpoetics.org/"
@@ -170,7 +170,7 @@
         },
         "responses": {
           "200": {
-            "description": "One calibrated option probability distribution per input question.",
+            "description": "One option distribution per input question, with model or analyzer provenance.",
             "content": {
               "application/json": {
                 "schema": {
@@ -373,6 +373,27 @@
             },
             "type": "object",
             "title": "Probabilities"
+          },
+          "answer_source": {
+            "type": "string",
+            "enum": [
+              "model",
+              "analyzer"
+            ],
+            "title": "Answer Source",
+            "default": "model"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
           }
         },
         "type": "object",

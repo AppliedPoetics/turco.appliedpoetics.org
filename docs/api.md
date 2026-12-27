@@ -2,8 +2,9 @@
 
 Turco answers typed structural questions about poems and proposes poetic **form
 specifications**, not generated poems. Every prediction includes the selected
-option ID and a probability distribution. Model provenance and calibration are
-available through dedicated endpoints.
+option ID, a probability distribution, and an `answer_source` identifying the
+model or analyzer. Model provenance and calibration are available through
+dedicated endpoints.
 
 ## Swagger and OpenAPI
 
@@ -76,7 +77,11 @@ tokens per question triple.
 
 The OpenAPI response schema and examples describe the `run_id` and `predictions`
 envelope. Probabilities for each question sum to 1 subject to floating-point
-rounding. The illustrative values in documentation are not evaluation claims.
+rounding. Canonical true/false line-syllable questions are checked by the symbolic
+analyzer; these responses have `answer_source: "analyzer"`, hard 0/1 distributions,
+and evidence containing the observed and stated counts. Other responses use the
+calibrated model and have `answer_source: "model"`. The illustrative values in
+documentation are not evaluation claims.
 
 ## Form proposals
 

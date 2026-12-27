@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import re
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -16,6 +18,22 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from form_model.m3_predict import OptionDebertaPredictor
 from form_model.questions import Question, QuestionOption, QuestionTriple
+
+logger = logging.getLogger(__name__)
+
+_SYLLABLE_COUNT_QUESTIONS = (
+    re.compile(
+        r"Does line (?P<line>[1-9]\d*) contain exactly "
+        r"(?P<count>\d+) syllables\?"
+    ),
+    re.compile(
+        r"Is the syllable count of line (?P<line>[1-9]\d*) "
+        r"equal to (?P<count>\d+)\?"
+    ),
+    re.compile(
+        r"Does line (?P<line>[1-9]\d*) have (?P<count>\d+) syllables\?"
+    ),
+)
 
 
 class OptionPayload(BaseModel):
@@ -32,6 +50,22 @@ class QuestionPayload(BaseModel):
     criteria: dict[str, Any] = Field(default_factory=dict)
 
 
+def _syllable_count_statement(question: QuestionPayload) -> tuple[int, int] | None:
+    """Recognize objective binary syllable statements without interpreting prose."""
+    identifiers = [option.id for option in question.options]
+    if (
+        question.type != "noul"
+        or len(identifiers) != 2
+        or set(identifiers) != {"true", "false"}
+    ):
+        return None
+    for pattern in _SYLLABLE_COUNT_QUESTIONS:
+        match = pattern.fullmatch(question.text)
+        if match is not None:
+            return int(match.group("line")), int(match.group("count"))
+    return None
+
+
 class PredictRequest(BaseModel):
     poem: str = Field(min_length=1)
     questions: list[QuestionPayload] = Field(min_length=1, max_length=128)
@@ -42,6 +76,8 @@ class PredictionPayload(BaseModel):
     question_type: Literal["noul", "choice", "score"]
     predicted: str
     probabilities: dict[str, float]
+    answer_source: Literal["model", "analyzer"] = "model"
+    evidence: dict[str, Any] | None = None
 
 
 class PredictResponse(BaseModel):
@@ -125,16 +161,17 @@ def create_app(
     predictor: Any,
     manifest: dict[str, Any] | None = None,
     proposal_service: Any | None = None,
+    analyzer: Any | None = None,
 ) -> FastAPI:
     manifest = manifest or {}
     app = FastAPI(
         title="Turco Formalism Inference API",
         summary="Auditable structural analysis of poetry and poetic forms.",
         description=(
-            "Answer typed questions about poems with calibrated probabilities, "
-            "inspect immutable model provenance, and propose poetic forms with "
-            "structural evidence. The service does not generate poems and does "
-            "not accept evaluation targets as inference inputs."
+            "Answer typed questions with calibrated model probabilities or explicit "
+            "analyzer evidence, inspect immutable model provenance, and propose "
+            "poetic forms with structural evidence. The service does not generate "
+            "poems and does not accept evaluation targets as inference inputs."
         ),
         version=str(manifest.get("run_id", "unknown")),
         contact={
@@ -172,6 +209,7 @@ def create_app(
     app.state.predictor = predictor
     app.state.manifest = manifest
     app.state.proposal_service = proposal_service
+    app.state.analyzer = analyzer
 
     static_directory = Path(__file__).resolve().parent / "static"
     app.mount(
@@ -255,7 +293,7 @@ def create_app(
         summary="Answer typed questions about a poem",
         response_model=PredictResponse,
         response_description=(
-            "One calibrated option probability distribution per input question."
+            "One option distribution per input question, with model or analyzer provenance."
         ),
         responses={
             400: {
@@ -312,17 +350,59 @@ def create_app(
             predictions = predictor.predict(triples)
         except ValueError as error:
             raise HTTPException(400, str(error)) from error
+
+        statements = [
+            _syllable_count_statement(question) for question in request.questions
+        ]
+        observed_counts: dict[int, int] = {}
+        if analyzer is not None and any(
+            statement is not None for statement in statements
+        ):
+            try:
+                record = analyzer.analyze(
+                    request.poem,
+                    meter=False,
+                    rhyme=False,
+                    poem_structure=False,
+                )
+                observed_counts = {
+                    line.number: line.syllable_count for line in record.lines
+                }
+            except Exception:
+                logger.exception("Syllable analysis failed; using model predictions")
+
+        response_predictions = []
+        for item, statement in zip(predictions, statements, strict=True):
+            response = {
+                "question_key": item["question_key"],
+                "question_type": item["question_type"],
+                "predicted": item["predicted"],
+                "probabilities": item["probabilities"],
+                "answer_source": "model",
+                "evidence": None,
+            }
+            if statement is not None and statement[0] in observed_counts:
+                line, stated = statement
+                observed = observed_counts[line]
+                answer = "true" if observed == stated else "false"
+                response.update(
+                    predicted=answer,
+                    probabilities={
+                        "true": float(answer == "true"),
+                        "false": float(answer == "false"),
+                    },
+                    answer_source="analyzer",
+                    evidence={
+                        "rule": "syllable_count",
+                        "line": line,
+                        "observed_syllables": observed,
+                        "stated_syllables": stated,
+                    },
+                )
+            response_predictions.append(response)
         return {
             "run_id": manifest.get("run_id", "unknown"),
-            "predictions": [
-                {
-                    "question_key": item["question_key"],
-                    "question_type": item["question_type"],
-                    "predicted": item["predicted"],
-                    "probabilities": item["probabilities"],
-                }
-                for item in predictions
-            ],
+            "predictions": response_predictions,
         }
 
     return app
@@ -357,8 +437,9 @@ def create_app_from_env() -> FastAPI:
     from form_model.analyzer import FormAnalyzer
     from form_model.m5_service import M5ProposalService
 
-    proposal_service = M5ProposalService(predictor, FormAnalyzer())
-    return create_app(predictor, manifest, proposal_service)
+    analyzer = FormAnalyzer()
+    proposal_service = M5ProposalService(predictor, analyzer)
+    return create_app(predictor, manifest, proposal_service, analyzer=analyzer)
 
 
 def main() -> None:

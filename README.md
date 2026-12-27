@@ -44,6 +44,14 @@ poems**. A candidate should arrive for a poet's review with its complete spec,
 symbolic feasibility evidence, inherited-constraint mix, objective self-tests,
 and a novelty score that helps a shortlist span genuinely different ideas.
 
+## API documentation
+
+The inference service exposes Swagger UI at `/docs`, ReDoc at `/redoc`, and its
+OpenAPI 3.1 schema at `/openapi.json`. See [the API reference](docs/api.md) for
+endpoint examples and limits, or import the checked-in
+[`docs/openapi.json`](docs/openapi.json) into Swagger Editor, Postman, or a client
+generator.
+
 ## Principles
 
 - **Answers need evidence.** Preserve alternative parses, provenance,

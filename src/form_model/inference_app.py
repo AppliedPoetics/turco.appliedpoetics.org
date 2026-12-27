@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import Body, FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
 
 from form_model.m3_predict import OptionDebertaPredictor
 from form_model.questions import Question, QuestionOption, QuestionTriple
@@ -34,6 +34,78 @@ class PredictRequest(BaseModel):
     questions: list[QuestionPayload] = Field(min_length=1, max_length=128)
 
 
+class PredictionPayload(BaseModel):
+    question_key: str
+    question_type: Literal["noul", "choice", "score"]
+    predicted: str
+    probabilities: dict[str, float]
+
+
+class PredictResponse(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "run_id": "20261227T001807Z-448e9a050397",
+                    "predictions": [
+                        {
+                            "question_key": "line_1_syllables",
+                            "question_type": "noul",
+                            "predicted": "true",
+                            "probabilities": {"true": 0.62, "false": 0.38},
+                        }
+                    ],
+                }
+            ]
+        }
+    )
+
+    run_id: str
+    predictions: list[PredictionPayload]
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok"]
+    run_id: str
+    device: str
+    temperatures: dict[str, float]
+
+
+PREDICT_REQUEST_EXAMPLE = {
+    "poem": "The wind moves through the trees",
+    "questions": [
+        {
+            "key": "line_1_syllables",
+            "type": "noul",
+            "text": "Does line 1 contain exactly 6 syllables?",
+            "options": [
+                {
+                    "id": "true",
+                    "text": "True",
+                    "criteria": "The statement is correct.",
+                },
+                {
+                    "id": "false",
+                    "text": "False",
+                    "criteria": "The statement is not correct.",
+                },
+            ],
+        }
+    ],
+}
+
+PROPOSAL_REQUEST_EXAMPLE = {
+    "poems": [{"id": "example", "text": "same line\nsame line"}],
+    "proposer": {
+        "seed": 5,
+        "generations": 2,
+        "population_size": 8,
+        "shortlist_size": 3,
+    },
+    "max_questions_per_candidate": 128,
+}
+
+
 class PoemPayload(BaseModel):
     id: str = Field(min_length=1)
     text: str = Field(min_length=1)
@@ -53,14 +125,45 @@ def create_app(
 ) -> FastAPI:
     manifest = manifest or {}
     app = FastAPI(
-        title="Form Model Inference",
+        title="Turco Formalism Inference API",
+        summary="Auditable structural analysis of poetry and poetic forms.",
+        description=(
+            "Answer typed questions about poems with calibrated probabilities, "
+            "inspect immutable model provenance, and propose poetic forms with "
+            "structural evidence. The service does not generate poems and does "
+            "not accept evaluation targets as inference inputs."
+        ),
         version=str(manifest.get("run_id", "unknown")),
+        contact={
+            "name": "Applied Poetics",
+            "url": "https://appliedpoetics.org",
+        },
+        openapi_tags=[
+            {
+                "name": "Operations",
+                "description": "Readiness and immutable model artifact metadata.",
+            },
+            {
+                "name": "Inference",
+                "description": "Typed noul, choice, and ordered-score questions.",
+            },
+            {
+                "name": "Proposals",
+                "description": "M5 form specifications with feasibility evidence.",
+            },
+        ],
     )
     app.state.predictor = predictor
     app.state.manifest = manifest
     app.state.proposal_service = proposal_service
 
-    @app.get("/health")
+    @app.get(
+        "/health",
+        tags=["Operations"],
+        summary="Check API and model readiness",
+        response_model=HealthResponse,
+        response_description="The model is loaded and ready to answer requests.",
+    )
     def health() -> dict[str, Any]:
         return {
             "status": "ok",
@@ -69,12 +172,44 @@ def create_app(
             "temperatures": predictor.temperatures,
         }
 
-    @app.get("/version")
+    @app.get(
+        "/version",
+        tags=["Operations"],
+        summary="Get immutable model provenance",
+        response_description=(
+            "The model run, architecture, runtime limits, calibration temperatures, "
+            "and SHA-256 hashes for every model artifact."
+        ),
+    )
     def version() -> dict[str, Any]:
         return manifest
 
-    @app.post("/v1/propose")
-    def propose(request: ProposalRequest) -> dict[str, Any]:
+    @app.post(
+        "/v1/propose",
+        tags=["Proposals"],
+        summary="Propose poetic form specifications",
+        response_description=(
+            "A shortlist of form specifications with feasibility, detectability, "
+            "lineage, novelty, and diversity evidence."
+        ),
+        responses={
+            400: {"description": "Invalid proposal configuration."},
+            503: {"description": "The M5 proposal service is unavailable."},
+        },
+    )
+    def propose(
+        request: Annotated[
+            ProposalRequest,
+            Body(
+                openapi_examples={
+                    "basic": {
+                        "summary": "Propose forms from a small poem corpus",
+                        "value": PROPOSAL_REQUEST_EXAMPLE,
+                    }
+                }
+            ),
+        ],
+    ) -> dict[str, Any]:
         if proposal_service is None:
             raise HTTPException(503, "M5 proposal service is unavailable")
         try:
@@ -87,8 +222,35 @@ def create_app(
         except ValueError as error:
             raise HTTPException(400, str(error)) from error
 
-    @app.post("/v1/predict")
-    def predict(request: PredictRequest) -> dict[str, Any]:
+    @app.post(
+        "/v1/predict",
+        tags=["Inference"],
+        summary="Answer typed questions about a poem",
+        response_model=PredictResponse,
+        response_description=(
+            "One calibrated option probability distribution per input question."
+        ),
+        responses={
+            400: {
+                "description": (
+                    "Duplicate option IDs, too many options, or invalid inference input."
+                )
+            }
+        },
+    )
+    def predict(
+        request: Annotated[
+            PredictRequest,
+            Body(
+                openapi_examples={
+                    "noul": {
+                        "summary": "Ask a true/false structural question",
+                        "value": PREDICT_REQUEST_EXAMPLE,
+                    }
+                }
+            ),
+        ],
+    ) -> PredictResponse:
         triples = []
         for question in request.questions:
             identifiers = [option.id for option in question.options]

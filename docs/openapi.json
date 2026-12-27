@@ -1,0 +1,543 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Turco Formalism Inference API",
+    "summary": "Auditable structural analysis of poetry and poetic forms.",
+    "description": "Answer typed questions about poems with calibrated probabilities, inspect immutable model provenance, and propose poetic forms with structural evidence. The service does not generate poems and does not accept evaluation targets as inference inputs.",
+    "contact": {
+      "name": "Applied Poetics",
+      "url": "https://appliedpoetics.org/"
+    },
+    "version": "20261227T001807Z-448e9a050397"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Check API and model readiness",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "The model is loaded and ready to answer requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/version": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Get immutable model provenance",
+        "operationId": "version_version_get",
+        "responses": {
+          "200": {
+            "description": "The model run, architecture, runtime limits, calibration temperatures, and SHA-256 hashes for every model artifact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Version Version Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/propose": {
+      "post": {
+        "tags": [
+          "Proposals"
+        ],
+        "summary": "Propose poetic form specifications",
+        "operationId": "propose_v1_propose_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalRequest"
+              },
+              "examples": {
+                "basic": {
+                  "summary": "Propose forms from a small poem corpus",
+                  "value": {
+                    "poems": [
+                      {
+                        "id": "example",
+                        "text": "same line\nsame line"
+                      }
+                    ],
+                    "proposer": {
+                      "seed": 5,
+                      "generations": 2,
+                      "population_size": 8,
+                      "shortlist_size": 3
+                    },
+                    "max_questions_per_candidate": 128
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "A shortlist of form specifications with feasibility, detectability, lineage, novelty, and diversity evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Propose V1 Propose Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid proposal configuration."
+          },
+          "503": {
+            "description": "The M5 proposal service is unavailable."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/predict": {
+      "post": {
+        "tags": [
+          "Inference"
+        ],
+        "summary": "Answer typed questions about a poem",
+        "operationId": "predict_v1_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictRequest"
+              },
+              "examples": {
+                "noul": {
+                  "summary": "Ask a true/false structural question",
+                  "value": {
+                    "poem": "The wind moves through the trees",
+                    "questions": [
+                      {
+                        "key": "line_1_syllables",
+                        "type": "noul",
+                        "text": "Does line 1 contain exactly 6 syllables?",
+                        "options": [
+                          {
+                            "id": "true",
+                            "text": "True",
+                            "criteria": "The statement is correct."
+                          },
+                          {
+                            "id": "false",
+                            "text": "False",
+                            "criteria": "The statement is not correct."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "One calibrated option probability distribution per input question.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Duplicate option IDs, too many options, or invalid inference input."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "device": {
+            "type": "string",
+            "title": "Device"
+          },
+          "temperatures": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Temperatures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "run_id",
+          "device",
+          "temperatures"
+        ],
+        "title": "HealthResponse"
+      },
+      "OptionPayload": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "criteria": {
+            "type": "string",
+            "title": "Criteria",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "OptionPayload"
+      },
+      "PoemPayload": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "PoemPayload"
+      },
+      "PredictRequest": {
+        "properties": {
+          "poem": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Poem"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionPayload"
+            },
+            "type": "array",
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "poem",
+          "questions"
+        ],
+        "title": "PredictRequest"
+      },
+      "PredictResponse": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "predictions": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionPayload"
+            },
+            "type": "array",
+            "title": "Predictions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "predictions"
+        ],
+        "title": "PredictResponse",
+        "examples": [
+          {
+            "predictions": [
+              {
+                "predicted": "true",
+                "probabilities": {
+                  "false": 0.38,
+                  "true": 0.62
+                },
+                "question_key": "line_1_syllables",
+                "question_type": "noul"
+              }
+            ],
+            "run_id": "20261227T001807Z-448e9a050397"
+          }
+        ]
+      },
+      "PredictionPayload": {
+        "properties": {
+          "question_key": {
+            "type": "string",
+            "title": "Question Key"
+          },
+          "question_type": {
+            "type": "string",
+            "enum": [
+              "noul",
+              "choice",
+              "score"
+            ],
+            "title": "Question Type"
+          },
+          "predicted": {
+            "type": "string",
+            "title": "Predicted"
+          },
+          "probabilities": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Probabilities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_key",
+          "question_type",
+          "predicted",
+          "probabilities"
+        ],
+        "title": "PredictionPayload"
+      },
+      "ProposalRequest": {
+        "properties": {
+          "poems": {
+            "items": {
+              "$ref": "#/components/schemas/PoemPayload"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Poems"
+          },
+          "parents": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array",
+                "maxItems": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parents"
+          },
+          "proposer": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Proposer"
+          },
+          "max_questions_per_candidate": {
+            "type": "integer",
+            "maximum": 4096.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Max Questions Per Candidate",
+            "default": 512
+          }
+        },
+        "type": "object",
+        "required": [
+          "poems"
+        ],
+        "title": "ProposalRequest"
+      },
+      "QuestionPayload": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Key"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "noul",
+              "choice",
+              "score"
+            ],
+            "title": "Type"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Text"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionPayload"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Options"
+          },
+          "criteria": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Criteria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "type",
+          "text",
+          "options"
+        ],
+        "title": "QuestionPayload"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Operations",
+      "description": "Readiness and immutable model artifact metadata."
+    },
+    {
+      "name": "Inference",
+      "description": "Typed noul, choice, and ordered-score questions."
+    },
+    {
+      "name": "Proposals",
+      "description": "M5 form specifications with feasibility evidence."
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://turco.appliedpoetics.org",
+      "description": "Production API"
+    },
+    {
+      "url": "http://localhost:8000",
+      "description": "Local inference container"
+    }
+  ]
+}

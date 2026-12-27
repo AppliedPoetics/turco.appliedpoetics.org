@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from typing import ClassVar
 
 from fastapi.testclient import TestClient
 
@@ -7,7 +8,7 @@ from form_model.inference_app import create_app
 
 class FakePredictor:
     device = "cpu"
-    temperatures = {"noul": 1.25}
+    temperatures: ClassVar[dict[str, float]] = {"noul": 1.25}
     collator = SimpleNamespace(max_options=2)
 
     def predict(self, triples):
@@ -100,6 +101,30 @@ def test_m5_proposal_endpoint():
     assert request["poems"][0]["id"] == "poem-a"
     assert request["parents"] is None
     assert request["max_questions_per_candidate"] == 32
+
+
+def test_openapi_documents_request_and_response_contracts():
+    app = client()
+    response = app.get("/openapi.json")
+    assert response.status_code == 200
+    schema = response.json()
+    assert schema["info"]["title"] == "Turco Formalism Inference API"
+    assert set(schema["paths"]) == {
+        "/health",
+        "/version",
+        "/v1/predict",
+        "/v1/propose",
+    }
+    predict = schema["paths"]["/v1/predict"]["post"]
+    assert predict["tags"] == ["Inference"]
+    assert predict["requestBody"]["content"]["application/json"]["examples"]["noul"]
+    assert predict["responses"]["200"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/PredictResponse"
+    }
+    assert schema["paths"]["/v1/propose"]["post"]["requestBody"]["content"][
+        "application/json"
+    ]["examples"]["basic"]
+    assert app.get("/docs").status_code == 200
 
 
 def test_duplicate_option_ids_are_rejected():

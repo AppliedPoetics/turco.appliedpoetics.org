@@ -174,22 +174,35 @@ html{scroll-behavior:smooth}.turco-page{--turco-gutter:clamp(1.25rem, 4vw, 4rem)
     <section class="turco-live__chat" aria-labelledby="chat-title">
       <div class="turco-live__meta"><h2 id="chat-title">Ask Turco</h2><span>Structural questions</span></div>
       <div class="turco-live__log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions">
-        <div class="turco-chat-message turco-chat-message--assistant">Ask yes/no or open questions about this poem’s structure. Add choices in brackets for other comparisons.</div>
+        <div class="turco-chat-message turco-chat-message--assistant">Ask a structural question, or choose Compare answers and I’ll guide you through the alternatives.</div>
       </div>
       <div class="turco-live__starters" aria-label="Question starters">
         <button class="turco-live__starter" type="button" data-question="Does line 1 contain exactly 10 syllables?">Line 1: 10 syllables?</button>
         <button class="turco-live__starter" type="button" data-question="How many syllables are in line 1?">Line 1: how many syllables?</button>
         <button class="turco-live__starter" type="button" data-question="Which stress pattern best describes line 1?">Line 1: which stress pattern?</button>
         <button class="turco-live__starter" type="button" data-question="Do lines 1 and 3 belong to the same rhyme group?">Lines 1 &amp; 3: same rhyme?</button>
+        <button class="turco-live__starter" id="compare-button" type="button">Compare answers</button>
+      </div>
+      <div class="turco-live__choice-builder" id="choice-builder" hidden>
+        <span class="turco-live__choice-label">Your alternatives</span>
+        <div class="turco-live__choice-list" id="choice-list" aria-live="polite"></div>
+        <div class="turco-live__choice-actions">
+          <button class="turco-live__choice-finish" id="finish-choices" type="button" disabled>Compare these answers</button>
+          <button class="turco-live__choice-cancel" id="cancel-choices" type="button">Cancel</button>
+        </div>
       </div>
       <form class="turco-live__form" id="question-form">
-        <label for="question-input">Your structural question</label>
+        <label id="question-label" for="question-input">Your structural question</label>
         <div class="turco-live__input-row">
           <textarea class="turco-live__input" id="question-input" rows="2" maxlength="512" required placeholder="How many syllables are in line 1?"></textarea>
           <button class="turco-live__ask" id="ask-button" type="submit">Ask</button>
         </div>
-        <p class="turco-live__hint">Ask yes/no or open count/stress questions. Add [choice one, choice two] for other comparisons. Enter to send · Shift + Enter for a new line.</p>
+        <p class="turco-live__hint" id="form-hint">Ask a question, or use Compare answers for guided alternatives. Enter to send · Shift + Enter for a new line.</p>
       </form>
+      <details class="turco-live__guide">
+        <summary>Working with structural forms</summary>
+        <p>Forms can combine line counts, stanza lengths, syllables, stress, rhyme, and repetition. For complete custom specifications and form proposals, see the <a href="/docs">Turco API documentation</a>.</p>
+      </details>
     </section>
   </div>
   <p class="turco-workbench__foot">Poems are selected locally from a small public-domain collection. Text is sent to Turco only when you ask a question; answers describe structure, not poetic quality.</p>

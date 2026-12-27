@@ -185,6 +185,9 @@ def test_explainer_is_served_at_root_with_local_assets():
     assert "shape." in response.text
     assert 'id="live-reading"' in response.text
     assert 'id="question-form"' in response.text
+    assert 'id="compare-button"' in response.text
+    assert 'id="choice-builder"' in response.text
+    assert 'class="turco-live__guide"' in response.text
     assert 'src="assets/applied-poetics-logo.png"' in response.text
     assert 'src="assets/homepage.js"' in response.text
     assert 'href="assets/homepage.css"' in response.text

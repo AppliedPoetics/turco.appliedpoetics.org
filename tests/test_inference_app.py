@@ -111,6 +111,8 @@ def test_explainer_is_served_at_root_with_local_assets():
     assert "A poem has a" in response.text
     assert "shape." in response.text
     assert 'src="assets/applied-poetics-logo.png"' in response.text
+    assert 'href="/docs">Read the docs' in response.text
+    assert "Enter the lab" not in response.text
     assert app.get("/docs/explainer.html").status_code == 404
     logo = app.get("/assets/applied-poetics-logo.png")
     assert logo.status_code == 200

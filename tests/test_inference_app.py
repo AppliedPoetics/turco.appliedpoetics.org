@@ -163,7 +163,11 @@ def test_explainer_is_served_at_root_with_local_assets():
     assert response.headers["content-type"].startswith("text/html")
     assert "A poem has a" in response.text
     assert "shape." in response.text
+    assert 'id="live-reading"' in response.text
+    assert 'id="question-form"' in response.text
     assert 'src="assets/applied-poetics-logo.png"' in response.text
+    assert 'src="assets/homepage.js"' in response.text
+    assert 'href="assets/homepage.css"' in response.text
     assert 'href="/docs">Read the docs' in response.text
     assert "Enter the lab" not in response.text
     assert app.get("/docs/explainer.html").status_code == 404
@@ -171,6 +175,13 @@ def test_explainer_is_served_at_root_with_local_assets():
     assert logo.status_code == 200
     assert logo.headers["content-type"] == "image/png"
     assert logo.content.startswith(b"\x89PNG\r\n\x1a\n")
+
+    script = app.get("/assets/homepage.js")
+    assert script.status_code == 200
+    assert 'fetch("/v1/predict"' in script.text
+    assert "Math.random" in script.text
+    assert "The Red Wheelbarrow" in script.text
+    assert app.get("/assets/homepage.css").status_code == 200
 
 
 def test_openapi_documents_request_and_response_contracts():

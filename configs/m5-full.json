@@ -1,0 +1,27 @@
+{
+  "checkpoint": "checkpoints/m4-full/20261227T001807Z-448e9a050397/best_model",
+  "temperature_path": "checkpoints/m4-full/20261227T001807Z-448e9a050397/temperature.json",
+  "accepted_poems": "data/sources/poetree-m4-full/accepted.jsonl",
+  "split_metadata": "data/sources/poetree-m4-full/partitioned/splits.json",
+  "evaluation_poems": 16,
+  "max_questions_per_candidate": 512,
+  "batch_size": 64,
+  "max_length": 384,
+  "max_options": 16,
+  "phonetic": true,
+  "device": "cuda",
+  "proposer": {
+    "output_path": "reports/m5-full/shortlist.json",
+    "seed": 5,
+    "generations": 3,
+    "population_size": 12,
+    "shortlist_size": 6,
+    "max_lines": 24,
+    "max_stanzas": 6,
+    "max_syllables": 16,
+    "crossover_probability": 0.35,
+    "diversity_weight": 0.5,
+    "structural_weight": 0.25,
+    "objective_weight": 1.0
+  }
+}

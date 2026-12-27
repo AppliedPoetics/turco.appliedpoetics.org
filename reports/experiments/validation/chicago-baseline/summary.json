@@ -1,0 +1,58 @@
+{
+  "dataset": "Chicago Rhyming Poetry Corpus (English)",
+  "source": "data/sources/chicago",
+  "generated_at": "2026-12-26T16:00:01.334496+00:00",
+  "analyzer": {
+    "name": "form-model",
+    "version": "0.2.0",
+    "prosodic_version": "3.10.0",
+    "rhyme_types": [
+      "perfect",
+      "slant"
+    ],
+    "include_repetition": false,
+    "slant_nucleus_max": null,
+    "rhyme_grouping": "transitive",
+    "rhyme_merge_min_support": 1.0,
+    "poem_meter": false,
+    "poem_meter_max_delta": 1.0,
+    "max_alternatives": 32
+  },
+  "split": "validation",
+  "poems_seen": 255,
+  "stanzas_seen": 2715,
+  "stanzas_evaluated": 2708,
+  "exact_scheme_matches": 1292,
+  "pair_true_positive": 14218,
+  "pair_false_positive": 7354,
+  "pair_false_negative": 2427,
+  "label_status_counts": {
+    "hard": 441,
+    "soft": 2267,
+    "abstain": 0
+  },
+  "hard_stanzas": 441,
+  "hard_exact_scheme_matches": 429,
+  "hard_pair_true_positive": 1459,
+  "hard_pair_false_positive": 37,
+  "hard_pair_false_negative": 12,
+  "analyzer_errors": 0,
+  "analyzer_warnings": 0,
+  "invalid_gold_records": 7,
+  "metrics": {
+    "exact_scheme_accuracy": 0.4771048744460857,
+    "pairwise_rhyme_precision": 0.6590951233079918,
+    "pairwise_rhyme_recall": 0.8541904475818564,
+    "pairwise_rhyme_f1": 0.7440667765654029,
+    "evaluation_coverage": 0.9974217311233886,
+    "hard_label_coverage": 0.16285081240768096,
+    "hard_exact_scheme_accuracy": 0.9727891156462585,
+    "hard_pairwise_rhyme_precision": 0.9752673796791443,
+    "hard_pairwise_rhyme_recall": 0.9918422841604351,
+    "hard_pairwise_rhyme_f1": 0.9834850016852039
+  },
+  "m0_gate": {
+    "status": "measured_and_reported",
+    "note": "M0 requires measurement and reporting; it does not set a minimum agreement threshold."
+  }
+}

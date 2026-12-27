@@ -1,0 +1,77 @@
+{
+  "baseline": "analyzer_self_consistency",
+  "metadata": {
+    "independent": false,
+    "note": "Returns the analyzer target itself; not evidence of generalization."
+  },
+  "questions": 89,
+  "answered": 89,
+  "coverage": 1.0,
+  "errors": [],
+  "metrics": {
+    "noul": {
+      "count": 76,
+      "accuracy": 1.0,
+      "brier": 0.0,
+      "kl": 0.0,
+      "ece": 0.0,
+      "reliability": [
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 76,
+          "confidence": 1.0,
+          "accuracy": 1.0
+        }
+      ]
+    },
+    "choice": {
+      "count": 10,
+      "accuracy": 1.0,
+      "brier": 0.0,
+      "kl": 0.0,
+      "ece": 0.0,
+      "reliability": [
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 10,
+          "confidence": 1.0,
+          "accuracy": 1.0
+        }
+      ]
+    },
+    "score": {
+      "count": 3,
+      "accuracy": 1.0,
+      "brier": 0.0,
+      "kl": 0.0,
+      "ece": 0.0,
+      "reliability": [
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 3,
+          "confidence": 1.0,
+          "accuracy": 1.0
+        }
+      ]
+    },
+    "all": {
+      "count": 89,
+      "accuracy": 1.0,
+      "brier": 0.0,
+      "kl": 0.0,
+      "ece": 0.0,
+      "reliability": [
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 89,
+          "confidence": 1.0,
+          "accuracy": 1.0
+        }
+      ]
+    }
+  }
+}

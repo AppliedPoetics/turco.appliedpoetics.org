@@ -1,0 +1,33 @@
+{
+  "questions_path": "data/sources/poetree-m4-full/partitioned",
+  "initial_checkpoint": "checkpoints/m3-small/best_model",
+  "initial_temperature_path": "checkpoints/m3-small/temperature.json",
+  "output_dir": "checkpoints/m4-full",
+  "holdout_forms": ["lines=40;stanza_lengths=4,4,4,4,4,4,4,4,4,4"],
+  "holdout_operator_combinations": [],
+  "calibration_fraction": 0.2,
+  "calibration_poem_limit": 128,
+  "test_poem_limit": 256,
+  "max_poems": null,
+  "llm": false,
+  "haider_path": "data/sources/haider",
+  "chicago_path": "data/sources/chicago",
+  "gold_limit": null,
+  "training": {
+    "batch_size": 128,
+    "epochs": 3,
+    "max_steps": null,
+    "learning_rate": 0.00001,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.03,
+    "eval_every": 5000,
+    "log_every": 500,
+    "max_length": 384,
+    "max_options": 16,
+    "phonetic": true,
+    "bf16": true,
+    "device": "cuda",
+    "num_workers": 8,
+    "seed": 42
+  }
+}

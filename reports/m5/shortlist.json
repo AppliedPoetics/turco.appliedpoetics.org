@@ -1,0 +1,1527 @@
+{
+  "config": {
+    "crossover_probability": 0.35,
+    "diversity_weight": 0.5,
+    "generations": 4,
+    "max_lines": 24,
+    "max_stanzas": 6,
+    "max_syllables": 16,
+    "objective_weight": 1.0,
+    "output_path": "reports/m5/shortlist.json",
+    "population_size": 16,
+    "seed": 5,
+    "shortlist_size": 6,
+    "structural_weight": 1.0
+  },
+  "counts": {
+    "rejected_before_scoring": 0,
+    "selected": 6,
+    "unique_feasible_candidates": 60
+  },
+  "generations": [
+    {
+      "duplicates": 3,
+      "feasible": 13,
+      "generation": 1,
+      "population_hashes": [
+        "f4b48f1145f7a530c49d7d295982ab9df1575510e94d8de994dca6ed400f74d8",
+        "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6",
+        "29b7072451570af72242c40abaeea5401ba3b5746aabc9b9973d7a1636b92820",
+        "40f48412eeb7d8a8196c42ce9827ef4fc4a89e2e48de74208d317657c0870271",
+        "b9854b65d8e6545703efc37eae460c8c685bda4dbea5d8bd9024f7e27fb946bf",
+        "2405610548e25beaaaa42b0bc20350a64a7044372595e5d49ce0d4b35869a6f1",
+        "8cdb517c226797e2ffb4b7a3a76b537edc9eeb3bb578b7dbd5d4b1b830c4b012",
+        "01f014db00d7785663b94e1311ba32b9e0cde9146593da1b54c7560f7319ad30",
+        "19319fee7e2c59bfea924a3891e02c5514f9fddf53096f6524b40b63879d92c3",
+        "1955caeca4bf02e5edada8d6c9a5ef64b34d656a760160708c1259a8970c0bd2",
+        "629505bc7e34d00e877c118adc7aeae77f9828a7547578d14834d09985cd3fb9",
+        "74f527f19bd32183a4475ecd59cc5a0d55f3156777934f125f3b4b799c0a151f",
+        "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23",
+        "effa798913ebde778e6a54ccf3b92471b5e5a1cd1105d2b7335046842270b0a7",
+        "1e71b2963540f946a663fcda1cd0a4f4e42f68b0f2861fbf06889d283668d16b",
+        "15793b1d835b8289f5964ad6031a1271cf3395a8e3a88e27cbda6fa239d1c338"
+      ],
+      "proposal_attempts": 16,
+      "rejected_before_scoring": 0
+    },
+    {
+      "duplicates": 0,
+      "feasible": 16,
+      "generation": 2,
+      "population_hashes": [
+        "f4b48f1145f7a530c49d7d295982ab9df1575510e94d8de994dca6ed400f74d8",
+        "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6",
+        "29b7072451570af72242c40abaeea5401ba3b5746aabc9b9973d7a1636b92820",
+        "40f48412eeb7d8a8196c42ce9827ef4fc4a89e2e48de74208d317657c0870271",
+        "7845aacb43985e491b400c33ac767c50d294b66971fb5e20d7c501b362e1a793",
+        "f8e74f1825ba6fa7af28c77ae972970e71342b505588f0b9915abd80e5b8286d",
+        "14d0bb041a6047cbefbe6844e9850e4d64e6e13870bde87d7ededaffb533b38a",
+        "b9854b65d8e6545703efc37eae460c8c685bda4dbea5d8bd9024f7e27fb946bf",
+        "5b43cad8499e0e22f32de8be7af8e7c2c89de9b39cd47a5167b71b70c5e762de",
+        "a84073ddce82f30d720ef227bd1372da14fd1cc86d54fba5e9b040f1765977eb",
+        "52d0208ac90577f1d1daa1611f7c4eeb4f2033d3cf37a51797178a7de5e29c69",
+        "2405610548e25beaaaa42b0bc20350a64a7044372595e5d49ce0d4b35869a6f1",
+        "8cdb517c226797e2ffb4b7a3a76b537edc9eeb3bb578b7dbd5d4b1b830c4b012",
+        "01f014db00d7785663b94e1311ba32b9e0cde9146593da1b54c7560f7319ad30",
+        "19319fee7e2c59bfea924a3891e02c5514f9fddf53096f6524b40b63879d92c3",
+        "1955caeca4bf02e5edada8d6c9a5ef64b34d656a760160708c1259a8970c0bd2"
+      ],
+      "proposal_attempts": 16,
+      "rejected_before_scoring": 0
+    },
+    {
+      "duplicates": 0,
+      "feasible": 16,
+      "generation": 3,
+      "population_hashes": [
+        "f4b48f1145f7a530c49d7d295982ab9df1575510e94d8de994dca6ed400f74d8",
+        "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6",
+        "29b7072451570af72242c40abaeea5401ba3b5746aabc9b9973d7a1636b92820",
+        "40f48412eeb7d8a8196c42ce9827ef4fc4a89e2e48de74208d317657c0870271",
+        "7845aacb43985e491b400c33ac767c50d294b66971fb5e20d7c501b362e1a793",
+        "f8e74f1825ba6fa7af28c77ae972970e71342b505588f0b9915abd80e5b8286d",
+        "87a577bd6aa583d63d6651b8c41f63d39f46682bfe4547f47d62b4656741b242",
+        "14d0bb041a6047cbefbe6844e9850e4d64e6e13870bde87d7ededaffb533b38a",
+        "b9854b65d8e6545703efc37eae460c8c685bda4dbea5d8bd9024f7e27fb946bf",
+        "5b43cad8499e0e22f32de8be7af8e7c2c89de9b39cd47a5167b71b70c5e762de",
+        "b68ac574de1d72c8653ceb7966dd5e20044ff5f7a03d91c12113da8aaac8d448",
+        "963b550de5fd3bd88e873362eeb9bff931d8fc704534419cb90cdcc9865b379b",
+        "459620d934a37343582f829a0151fe4f34ab61ceeb66c8b804607749434a05f3",
+        "a2c1cb286b653c6d3bf475bf57bbaa02bcedded6abbed11400560685a8043b05",
+        "a84073ddce82f30d720ef227bd1372da14fd1cc86d54fba5e9b040f1765977eb",
+        "94c010dfbd0f533f6850e6e27594d17980ed3f6c289c0e85bce6100a6a5e2f1a"
+      ],
+      "proposal_attempts": 16,
+      "rejected_before_scoring": 0
+    },
+    {
+      "duplicates": 1,
+      "feasible": 15,
+      "generation": 4,
+      "population_hashes": [
+        "96fa5c7c28d6c2526b86319f11e39fc095821e0f17fc3b3212dd3477e4d53029",
+        "f4b48f1145f7a530c49d7d295982ab9df1575510e94d8de994dca6ed400f74d8",
+        "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6",
+        "fad2f1f9d6b749fbaffd9faf643cb659fd1d58f599085853b3fbb746338ac66d",
+        "29b7072451570af72242c40abaeea5401ba3b5746aabc9b9973d7a1636b92820",
+        "40f48412eeb7d8a8196c42ce9827ef4fc4a89e2e48de74208d317657c0870271",
+        "79432885ea026653225b972ae7b19b5f6b4a092f61ea3267a63aa27e56f7b994",
+        "7845aacb43985e491b400c33ac767c50d294b66971fb5e20d7c501b362e1a793",
+        "6a00ba61135e57fe2cddc8ce1fec6fc8b41214f8211fd43c4f62b7dd98b0055b",
+        "449916c2d54fe4c7ee7e5fdbbd646dd7ef7ceafb5e3051a3635470eea642c953",
+        "9d7158abe273a2b8a208c63ab62f26a5b597763c117f263f5305a7f7640aba0e",
+        "f8e74f1825ba6fa7af28c77ae972970e71342b505588f0b9915abd80e5b8286d",
+        "87a577bd6aa583d63d6651b8c41f63d39f46682bfe4547f47d62b4656741b242",
+        "0c5cd4b5b1c15a3620e369e9237e70cd6a9532d29128e460a7a45ec8a47dac98",
+        "14d0bb041a6047cbefbe6844e9850e4d64e6e13870bde87d7ededaffb533b38a",
+        "8132b424b7ee1d871a12914cce465e563cf9c787c0a60d40f92e51d9cb068ae7"
+      ],
+      "proposal_attempts": 16,
+      "rejected_before_scoring": 0
+    }
+  ],
+  "known_parents": [
+    {
+      "candidate_hash": "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6",
+      "spec": {
+        "description": "Four-line M1 fixture",
+        "name": "iambic_quatrain",
+        "schema_version": "0.1.0",
+        "stanzas": [
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "candidate_hash": "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23",
+      "spec": {
+        "description": "Two-stanza refrain fixture",
+        "name": "refrain_octave",
+        "schema_version": "0.1.0",
+        "stanzas": [
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "repeat_of": 1,
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              },
+              {
+                "repeat_of": 3,
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "candidate_hash": "74f527f19bd32183a4475ecd59cc5a0d55f3156777934f125f3b4b799c0a151f",
+      "spec": {
+        "description": "Four-line M1 fixture",
+        "name": "rhymed_quatrain",
+        "schema_version": "0.1.0",
+        "stanzas": [
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "m5": {
+    "feasibility_scope": "symbolic_structural_not_full_lexical_satisfiability",
+    "m4_model_scoring": "unavailable_data_gate_blocked",
+    "mode": "specification_only",
+    "poem_realization": false,
+    "skeleton_instantiation": false,
+    "status": "shortlist_ready",
+    "structural_score_is_trained_model_score": false
+  },
+  "rejections": [],
+  "shortlist": [
+    {
+      "candidate_hash": "449916c2d54fe4c7ee7e5fdbbd646dd7ef7ceafb5e3051a3635470eea642c953",
+      "feasibility": {
+        "checks": [
+          {
+            "errors": [],
+            "expected": "valid GenerativeFormSpec schema_version 0.1.0",
+            "name": "schema_validity",
+            "observed": "valid",
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every repeat_of is an integer in [1, destination_line)",
+            "name": "repeat_sources_earlier",
+            "observed": {
+              "14": 8
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "a repeated line and its source have equal syllable counts",
+            "name": "repeat_syllable_compatibility",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit stress patterns on a repeat and its source are equal",
+            "name": "repeat_stress_compatibility",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit rhyme labels on a repeat and its source are equal",
+            "name": "repeat_rhyme_compatibility",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every non-null rhyme label occurs on at least two lines",
+            "name": "nontrivial_rhyme_groups",
+            "observed": {
+              "'a'": 8,
+              "'b'": 8
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 24,
+              "minimum": 1
+            },
+            "name": "bounded_line_count",
+            "observed": 16,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 6,
+              "minimum": 1
+            },
+            "name": "bounded_stanza_count",
+            "observed": 4,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "per_line": [
+                1,
+                16
+              ],
+              "total_maximum": 384
+            },
+            "name": "bounded_syllables",
+            "observed": {
+              "per_line": [
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "total": 160
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "no earlier-source, syllable, stress, or rhyme repeat conflict",
+            "name": "no_constraint_contradictions",
+            "observed": "none",
+            "passed": true
+          }
+        ],
+        "evidence_scope": "symbolic_structural_not_full_lexical_satisfiability",
+        "failed_checks": [],
+        "feasible": true,
+        "lexical_satisfiability": "not_checked"
+      },
+      "lineage": {
+        "generation": 4,
+        "operator": "crossover:stanza_one_point",
+        "parent_names": [
+          "iambic_quatrain",
+          "iambic_quatrain+rhymed_quatrain~crossover+iambic_quatrain~crossover~repeat_add"
+        ],
+        "parents": [
+          "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6",
+          "963b550de5fd3bd88e873362eeb9bff931d8fc704534419cb90cdcc9865b379b"
+        ]
+      },
+      "novelty": {
+        "known_parent_distances": {
+          "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6": 0.6609588805159861,
+          "74f527f19bd32183a4475ecd59cc5a0d55f3156777934f125f3b4b799c0a151f": 0.6737658746707922,
+          "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23": 0.520724684734673
+        },
+        "nearest_known_parent_hash": "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23",
+        "value": 0.520724684734673
+      },
+      "score": 0.5125,
+      "score_components": {
+        "structural.coherence.rhyme_coverage": 1.0,
+        "structural.coherence.stanza_regularity": 1.0,
+        "structural.coherence.stress_coverage": 0.75,
+        "structural.coherence.syllable_regularity": 1.0,
+        "structural.complexity.line_count": 0.5,
+        "structural.complexity.repeat_density": 0.0625,
+        "structural.complexity.rhyme_group_count": 0.25,
+        "structural.complexity.stanza_count": 0.5,
+        "structural.complexity.syllable_variation": 0.0,
+        "structural.complexity.unique_syllable_counts": 0.0625,
+        "structural.total": 0.5125
+      },
+      "scorer": "deterministic_structural",
+      "selected_rank": 1,
+      "selection": {
+        "combined_score": 0.5166123423673366,
+        "diversity_at_selection": 0.520724684734673,
+        "diversity_weight": 0.5
+      },
+      "spec": {
+        "description": "Specification-only one-point stanza crossover.",
+        "name": "iambic_quatrain+iambic_quatrain+rhymed_quatrain~crossover+iambic_quatrain~crossover~repeat_add~crossover",
+        "schema_version": "0.1.0",
+        "stanzas": [
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "repeat_of": 8,
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "candidate_hash": "459620d934a37343582f829a0151fe4f34ab61ceeb66c8b804607749434a05f3",
+      "feasibility": {
+        "checks": [
+          {
+            "errors": [],
+            "expected": "valid GenerativeFormSpec schema_version 0.1.0",
+            "name": "schema_validity",
+            "observed": "valid",
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every repeat_of is an integer in [1, destination_line)",
+            "name": "repeat_sources_earlier",
+            "observed": {
+              "5": 3
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "a repeated line and its source have equal syllable counts",
+            "name": "repeat_syllable_compatibility",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit stress patterns on a repeat and its source are equal",
+            "name": "repeat_stress_compatibility",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit rhyme labels on a repeat and its source are equal",
+            "name": "repeat_rhyme_compatibility",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every non-null rhyme label occurs on at least two lines",
+            "name": "nontrivial_rhyme_groups",
+            "observed": {
+              "'a'": 5,
+              "'b'": 4
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 24,
+              "minimum": 1
+            },
+            "name": "bounded_line_count",
+            "observed": 9,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 6,
+              "minimum": 1
+            },
+            "name": "bounded_stanza_count",
+            "observed": 3,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "per_line": [
+                1,
+                16
+              ],
+              "total_maximum": 384
+            },
+            "name": "bounded_syllables",
+            "observed": {
+              "per_line": [
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "total": 90
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "no earlier-source, syllable, stress, or rhyme repeat conflict",
+            "name": "no_constraint_contradictions",
+            "observed": "none",
+            "passed": true
+          }
+        ],
+        "evidence_scope": "symbolic_structural_not_full_lexical_satisfiability",
+        "failed_checks": [],
+        "feasible": true,
+        "lexical_satisfiability": "not_checked"
+      },
+      "lineage": {
+        "generation": 3,
+        "operator": "crossover:stanza_one_point",
+        "parent_names": [
+          "iambic_quatrain~stanza_split~line_append_repeat",
+          "iambic_quatrain"
+        ],
+        "parents": [
+          "7845aacb43985e491b400c33ac767c50d294b66971fb5e20d7c501b362e1a793",
+          "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6"
+        ]
+      },
+      "novelty": {
+        "known_parent_distances": {
+          "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6": 0.5038746479335362,
+          "74f527f19bd32183a4475ecd59cc5a0d55f3156777934f125f3b4b799c0a151f": 0.6084724112414671,
+          "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23": 0.3658710601237211
+        },
+        "nearest_known_parent_hash": "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23",
+        "value": 0.3658710601237211
+      },
+      "score": 0.4878472222222222,
+      "score_components": {
+        "structural.coherence.rhyme_coverage": 1.0,
+        "structural.coherence.stanza_regularity": 0.5,
+        "structural.coherence.stress_coverage": 1.0,
+        "structural.coherence.syllable_regularity": 1.0,
+        "structural.complexity.line_count": 0.28125,
+        "structural.complexity.repeat_density": 0.1111111111111111,
+        "structural.complexity.rhyme_group_count": 0.5,
+        "structural.complexity.stanza_count": 0.375,
+        "structural.complexity.syllable_variation": 0.0,
+        "structural.complexity.unique_syllable_counts": 0.1111111111111111,
+        "structural.total": 0.4878472222222222
+      },
+      "scorer": "deterministic_structural",
+      "selected_rank": 2,
+      "selection": {
+        "combined_score": 0.42685914117297163,
+        "diversity_at_selection": 0.3658710601237211,
+        "diversity_weight": 0.5
+      },
+      "spec": {
+        "description": "Specification-only one-point stanza crossover.",
+        "name": "iambic_quatrain~stanza_split~line_append_repeat+iambic_quatrain~crossover",
+        "schema_version": "0.1.0",
+        "stanzas": [
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "repeat_of": 3,
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "candidate_hash": "7845aacb43985e491b400c33ac767c50d294b66971fb5e20d7c501b362e1a793",
+      "feasibility": {
+        "checks": [
+          {
+            "errors": [],
+            "expected": "valid GenerativeFormSpec schema_version 0.1.0",
+            "name": "schema_validity",
+            "observed": "valid",
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every repeat_of is an integer in [1, destination_line)",
+            "name": "repeat_sources_earlier",
+            "observed": {
+              "5": 3
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "a repeated line and its source have equal syllable counts",
+            "name": "repeat_syllable_compatibility",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit stress patterns on a repeat and its source are equal",
+            "name": "repeat_stress_compatibility",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit rhyme labels on a repeat and its source are equal",
+            "name": "repeat_rhyme_compatibility",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every non-null rhyme label occurs on at least two lines",
+            "name": "nontrivial_rhyme_groups",
+            "observed": {
+              "'a'": 3,
+              "'b'": 2
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 24,
+              "minimum": 1
+            },
+            "name": "bounded_line_count",
+            "observed": 5,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 6,
+              "minimum": 1
+            },
+            "name": "bounded_stanza_count",
+            "observed": 2,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "per_line": [
+                1,
+                16
+              ],
+              "total_maximum": 384
+            },
+            "name": "bounded_syllables",
+            "observed": {
+              "per_line": [
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "total": 50
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "no earlier-source, syllable, stress, or rhyme repeat conflict",
+            "name": "no_constraint_contradictions",
+            "observed": "none",
+            "passed": true
+          }
+        ],
+        "evidence_scope": "symbolic_structural_not_full_lexical_satisfiability",
+        "failed_checks": [],
+        "feasible": true,
+        "lexical_satisfiability": "not_checked"
+      },
+      "lineage": {
+        "generation": 2,
+        "operator": "mutation:line_append_repeat",
+        "parent_names": [
+          "iambic_quatrain~stanza_split"
+        ],
+        "parents": [
+          "f4b48f1145f7a530c49d7d295982ab9df1575510e94d8de994dca6ed400f74d8"
+        ]
+      },
+      "novelty": {
+        "known_parent_distances": {
+          "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6": 0.23236265371842,
+          "74f527f19bd32183a4475ecd59cc5a0d55f3156777934f125f3b4b799c0a151f": 0.40332907308713967,
+          "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23": 0.43285543223374234
+        },
+        "nearest_known_parent_hash": "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6",
+        "value": 0.23236265371842
+      },
+      "score": 0.5472916666666666,
+      "score_components": {
+        "structural.coherence.rhyme_coverage": 1.0,
+        "structural.coherence.stanza_regularity": 0.6666666666666667,
+        "structural.coherence.stress_coverage": 1.0,
+        "structural.coherence.syllable_regularity": 1.0,
+        "structural.complexity.line_count": 0.15625,
+        "structural.complexity.repeat_density": 0.2,
+        "structural.complexity.rhyme_group_count": 1.0,
+        "structural.complexity.stanza_count": 0.25,
+        "structural.complexity.syllable_variation": 0.0,
+        "structural.complexity.unique_syllable_counts": 0.2,
+        "structural.total": 0.5472916666666666
+      },
+      "scorer": "deterministic_structural",
+      "selected_rank": 3,
+      "selection": {
+        "combined_score": 0.3898271601925433,
+        "diversity_at_selection": 0.23236265371842,
+        "diversity_weight": 0.5
+      },
+      "spec": {
+        "description": "Four-line M1 fixture",
+        "name": "iambic_quatrain~stanza_split~line_append_repeat",
+        "schema_version": "0.1.0",
+        "stanzas": [
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "repeat_of": 3,
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "candidate_hash": "01f014db00d7785663b94e1311ba32b9e0cde9146593da1b54c7560f7319ad30",
+      "feasibility": {
+        "checks": [
+          {
+            "errors": [],
+            "expected": "valid GenerativeFormSpec schema_version 0.1.0",
+            "name": "schema_validity",
+            "observed": "valid",
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every repeat_of is an integer in [1, destination_line)",
+            "name": "repeat_sources_earlier",
+            "observed": {
+              "11": 3,
+              "9": 1
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "a repeated line and its source have equal syllable counts",
+            "name": "repeat_syllable_compatibility",
+            "observed": 2,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit stress patterns on a repeat and its source are equal",
+            "name": "repeat_stress_compatibility",
+            "observed": 2,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit rhyme labels on a repeat and its source are equal",
+            "name": "repeat_rhyme_compatibility",
+            "observed": 2,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every non-null rhyme label occurs on at least two lines",
+            "name": "nontrivial_rhyme_groups",
+            "observed": {
+              "'a'": 6,
+              "'b'": 6
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 24,
+              "minimum": 1
+            },
+            "name": "bounded_line_count",
+            "observed": 12,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 6,
+              "minimum": 1
+            },
+            "name": "bounded_stanza_count",
+            "observed": 3,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "per_line": [
+                1,
+                16
+              ],
+              "total_maximum": 384
+            },
+            "name": "bounded_syllables",
+            "observed": {
+              "per_line": [
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "total": 120
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "no earlier-source, syllable, stress, or rhyme repeat conflict",
+            "name": "no_constraint_contradictions",
+            "observed": "none",
+            "passed": true
+          }
+        ],
+        "evidence_scope": "symbolic_structural_not_full_lexical_satisfiability",
+        "failed_checks": [],
+        "feasible": true,
+        "lexical_satisfiability": "not_checked"
+      },
+      "lineage": {
+        "generation": 1,
+        "operator": "crossover:stanza_one_point",
+        "parent_names": [
+          "iambic_quatrain",
+          "refrain_octave"
+        ],
+        "parents": [
+          "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6",
+          "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23"
+        ]
+      },
+      "novelty": {
+        "known_parent_distances": {
+          "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6": 0.5976062549180207,
+          "74f527f19bd32183a4475ecd59cc5a0d55f3156777934f125f3b4b799c0a151f": 0.5863521636473381,
+          "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23": 0.325094841453859
+        },
+        "nearest_known_parent_hash": "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23",
+        "value": 0.325094841453859
+      },
+      "score": 0.4666666666666667,
+      "score_components": {
+        "structural.coherence.rhyme_coverage": 1.0,
+        "structural.coherence.stanza_regularity": 1.0,
+        "structural.coherence.stress_coverage": 0.3333333333333333,
+        "structural.coherence.syllable_regularity": 1.0,
+        "structural.complexity.line_count": 0.375,
+        "structural.complexity.repeat_density": 0.16666666666666666,
+        "structural.complexity.rhyme_group_count": 0.3333333333333333,
+        "structural.complexity.stanza_count": 0.375,
+        "structural.complexity.syllable_variation": 0.0,
+        "structural.complexity.unique_syllable_counts": 0.08333333333333333,
+        "structural.total": 0.4666666666666667
+      },
+      "scorer": "deterministic_structural",
+      "selected_rank": 4,
+      "selection": {
+        "combined_score": 0.37729889101746916,
+        "diversity_at_selection": 0.28793111536827165,
+        "diversity_weight": 0.5
+      },
+      "spec": {
+        "description": "Specification-only one-point stanza crossover.",
+        "name": "iambic_quatrain+refrain_octave~crossover",
+        "schema_version": "0.1.0",
+        "stanzas": [
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "repeat_of": 1,
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              },
+              {
+                "repeat_of": 3,
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "candidate_hash": "0c5cd4b5b1c15a3620e369e9237e70cd6a9532d29128e460a7a45ec8a47dac98",
+      "feasibility": {
+        "checks": [
+          {
+            "errors": [],
+            "expected": "valid GenerativeFormSpec schema_version 0.1.0",
+            "name": "schema_validity",
+            "observed": "valid",
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every repeat_of is an integer in [1, destination_line)",
+            "name": "repeat_sources_earlier",
+            "observed": {},
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "a repeated line and its source have equal syllable counts",
+            "name": "repeat_syllable_compatibility",
+            "observed": 0,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit stress patterns on a repeat and its source are equal",
+            "name": "repeat_stress_compatibility",
+            "observed": 0,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit rhyme labels on a repeat and its source are equal",
+            "name": "repeat_rhyme_compatibility",
+            "observed": 0,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every non-null rhyme label occurs on at least two lines",
+            "name": "nontrivial_rhyme_groups",
+            "observed": {
+              "'a'": 4,
+              "'b'": 3
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 24,
+              "minimum": 1
+            },
+            "name": "bounded_line_count",
+            "observed": 7,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 6,
+              "minimum": 1
+            },
+            "name": "bounded_stanza_count",
+            "observed": 2,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "per_line": [
+                1,
+                16
+              ],
+              "total_maximum": 384
+            },
+            "name": "bounded_syllables",
+            "observed": {
+              "per_line": [
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "total": 70
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "no earlier-source, syllable, stress, or rhyme repeat conflict",
+            "name": "no_constraint_contradictions",
+            "observed": "none",
+            "passed": true
+          }
+        ],
+        "evidence_scope": "symbolic_structural_not_full_lexical_satisfiability",
+        "failed_checks": [],
+        "feasible": true,
+        "lexical_satisfiability": "not_checked"
+      },
+      "lineage": {
+        "generation": 4,
+        "operator": "mutation:line_delete",
+        "parent_names": [
+          "iambic_quatrain~stress_toggle+iambic_quatrain~crossover"
+        ],
+        "parents": [
+          "f8e74f1825ba6fa7af28c77ae972970e71342b505588f0b9915abd80e5b8286d"
+        ]
+      },
+      "novelty": {
+        "known_parent_distances": {
+          "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6": 0.38295669990910913,
+          "74f527f19bd32183a4475ecd59cc5a0d55f3156777934f125f3b4b799c0a151f": 0.5161922577074082,
+          "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23": 0.30413606717333785
+        },
+        "nearest_known_parent_hash": "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23",
+        "value": 0.30413606717333785
+      },
+      "score": 0.5028273809523809,
+      "score_components": {
+        "structural.coherence.rhyme_coverage": 1.0,
+        "structural.coherence.stanza_regularity": 0.75,
+        "structural.coherence.stress_coverage": 1.0,
+        "structural.coherence.syllable_regularity": 1.0,
+        "structural.complexity.line_count": 0.21875,
+        "structural.complexity.repeat_density": 0.0,
+        "structural.complexity.rhyme_group_count": 0.6666666666666666,
+        "structural.complexity.stanza_count": 0.25,
+        "structural.complexity.syllable_variation": 0.0,
+        "structural.complexity.unique_syllable_counts": 0.14285714285714285,
+        "structural.total": 0.5028273809523809
+      },
+      "scorer": "deterministic_structural",
+      "selected_rank": 5,
+      "selection": {
+        "combined_score": 0.3674594263953918,
+        "diversity_at_selection": 0.23209147183840276,
+        "diversity_weight": 0.5
+      },
+      "spec": {
+        "description": "Specification-only one-point stanza crossover.",
+        "name": "iambic_quatrain~stress_toggle+iambic_quatrain~crossover~line_delete",
+        "schema_version": "0.1.0",
+        "stanzas": [
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+++-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          },
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              },
+              {
+                "rhyme": "a",
+                "stress": "-+-+-+-+-+",
+                "syllables": 10
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "candidate_hash": "87a577bd6aa583d63d6651b8c41f63d39f46682bfe4547f47d62b4656741b242",
+      "feasibility": {
+        "checks": [
+          {
+            "errors": [],
+            "expected": "valid GenerativeFormSpec schema_version 0.1.0",
+            "name": "schema_validity",
+            "observed": "valid",
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every repeat_of is an integer in [1, destination_line)",
+            "name": "repeat_sources_earlier",
+            "observed": {
+              "3": 1,
+              "5": 2
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "a repeated line and its source have equal syllable counts",
+            "name": "repeat_syllable_compatibility",
+            "observed": 2,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit stress patterns on a repeat and its source are equal",
+            "name": "repeat_stress_compatibility",
+            "observed": 2,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "explicit rhyme labels on a repeat and its source are equal",
+            "name": "repeat_rhyme_compatibility",
+            "observed": 2,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "every non-null rhyme label occurs on at least two lines",
+            "name": "nontrivial_rhyme_groups",
+            "observed": {
+              "'a'": 2,
+              "'b'": 3
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 24,
+              "minimum": 1
+            },
+            "name": "bounded_line_count",
+            "observed": 5,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "maximum": 6,
+              "minimum": 1
+            },
+            "name": "bounded_stanza_count",
+            "observed": 1,
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": {
+              "per_line": [
+                1,
+                16
+              ],
+              "total_maximum": 384
+            },
+            "name": "bounded_syllables",
+            "observed": {
+              "per_line": [
+                10,
+                11,
+                10,
+                10,
+                11
+              ],
+              "total": 52
+            },
+            "passed": true
+          },
+          {
+            "errors": [],
+            "expected": "no earlier-source, syllable, stress, or rhyme repeat conflict",
+            "name": "no_constraint_contradictions",
+            "observed": "none",
+            "passed": true
+          }
+        ],
+        "evidence_scope": "symbolic_structural_not_full_lexical_satisfiability",
+        "failed_checks": [],
+        "feasible": true,
+        "lexical_satisfiability": "not_checked"
+      },
+      "lineage": {
+        "generation": 3,
+        "operator": "mutation:line_append_repeat",
+        "parent_names": [
+          "rhymed_quatrain~repeat_add~syllable_shift"
+        ],
+        "parents": [
+          "14d0bb041a6047cbefbe6844e9850e4d64e6e13870bde87d7ededaffb533b38a"
+        ]
+      },
+      "novelty": {
+        "known_parent_distances": {
+          "30df687c7eef585d24853c78ff854d0c4362048dfe245bbcb11e2d55adba25e6": 0.3605529561674281,
+          "74f527f19bd32183a4475ecd59cc5a0d55f3156777934f125f3b4b799c0a151f": 0.19451784110547918,
+          "cba3c6ccc2f8877bc2d724c3cd623050d73ff41756e3b8bc0f67f0fc8b4e5a23": 0.39776869719541935
+        },
+        "nearest_known_parent_hash": "74f527f19bd32183a4475ecd59cc5a0d55f3156777934f125f3b4b799c0a151f",
+        "value": 0.19451784110547918
+      },
+      "score": 0.5081249999999999,
+      "score_components": {
+        "structural.coherence.rhyme_coverage": 1.0,
+        "structural.coherence.stanza_regularity": 1.0,
+        "structural.coherence.stress_coverage": 0.0,
+        "structural.coherence.syllable_regularity": 0.9528944280234004,
+        "structural.complexity.line_count": 0.15625,
+        "structural.complexity.repeat_density": 0.4,
+        "structural.complexity.rhyme_group_count": 1.0,
+        "structural.complexity.stanza_count": 0.125,
+        "structural.complexity.syllable_variation": 0.04710557197659958,
+        "structural.complexity.unique_syllable_counts": 0.4,
+        "structural.total": 0.5081249999999999
+      },
+      "scorer": "deterministic_structural",
+      "selected_rank": 6,
+      "selection": {
+        "combined_score": 0.35132142055273957,
+        "diversity_at_selection": 0.19451784110547918,
+        "diversity_weight": 0.5
+      },
+      "spec": {
+        "description": "Four-line M1 fixture",
+        "name": "rhymed_quatrain~repeat_add~syllable_shift~line_append_repeat",
+        "schema_version": "0.1.0",
+        "stanzas": [
+          {
+            "lines": [
+              {
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 11
+              },
+              {
+                "repeat_of": 1,
+                "rhyme": "a",
+                "syllables": 10
+              },
+              {
+                "rhyme": "b",
+                "syllables": 10
+              },
+              {
+                "repeat_of": 2,
+                "rhyme": "b",
+                "syllables": 11
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

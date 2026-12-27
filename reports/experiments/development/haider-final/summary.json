@@ -1,0 +1,61 @@
+{
+  "dataset": "Haider EPG64 SmallGold meter annotations",
+  "source": "data/sources/haider",
+  "generated_at": "2026-12-26T15:52:22.840023+00:00",
+  "analyzer": {
+    "name": "form-model",
+    "version": "0.2.0",
+    "prosodic_version": "3.10.0",
+    "rhyme_types": [
+      "perfect",
+      "slant"
+    ],
+    "include_repetition": true,
+    "slant_nucleus_max": 0.5,
+    "rhyme_grouping": "hybrid",
+    "poem_meter": true,
+    "poem_meter_max_delta": 0.5,
+    "max_alternatives": 32
+  },
+  "split": "development",
+  "poems_seen": 47,
+  "poems_evaluated": 47,
+  "lines_seen": 916,
+  "lines_evaluated": 910,
+  "exact_pattern_matches": 549,
+  "alternative_pattern_matches": 628,
+  "length_matches": 778,
+  "position_matches_on_length_matched": 5951,
+  "positions_on_length_matched": 6398,
+  "foot_type_evaluated": 891,
+  "foot_type_matches": 725,
+  "foot_count_evaluated": 905,
+  "foot_count_matches": 699,
+  "beat_count_evaluated": 905,
+  "beat_count_matches": 626,
+  "meter_status_counts": {
+    "hard": 461,
+    "soft": 444,
+    "abstain": 5
+  },
+  "hard_meter_lines": 461,
+  "hard_exact_pattern_matches": 339,
+  "analyzer_errors": 0,
+  "invalid_gold_records": 6,
+  "metrics": {
+    "exact_line_pattern_accuracy": 0.6032967032967033,
+    "retained_alternative_pattern_coverage": 0.6901098901098901,
+    "length_match_rate": 0.8549450549450549,
+    "position_accuracy_on_length_matched": 0.9301344170053142,
+    "foot_type_accuracy": 0.813692480359147,
+    "foot_count_accuracy": 0.7723756906077348,
+    "beat_count_accuracy": 0.6917127071823205,
+    "evaluation_coverage": 0.9934497816593887,
+    "hard_label_coverage": 0.5065934065934066,
+    "hard_exact_line_pattern_accuracy": 0.735357917570499
+  },
+  "m0_gate": {
+    "status": "measured_and_reported",
+    "note": "M0 requires measurement and reporting; it does not set a minimum agreement threshold."
+  }
+}

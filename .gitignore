@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+checkpoints/
+data/sources/
+reports/**/*.jsonl
+reports/**/*.stdout.json
+data/reviews/**/*.bak
+data/reviews/**/*.lock
+data/reviews/**/*.tmp

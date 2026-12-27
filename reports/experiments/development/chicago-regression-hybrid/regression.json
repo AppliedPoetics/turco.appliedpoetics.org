@@ -1,0 +1,62 @@
+{
+  "dataset": "chicago",
+  "baseline": "reports/experiments/development/chicago-baseline",
+  "candidate": "reports/experiments/development/chicago-hybrid",
+  "baseline_disagreements": 4699,
+  "candidate_disagreements": 5018,
+  "fixed_count": 395,
+  "introduced_count": 714,
+  "changed_disagreement_count": 1978,
+  "metrics": {
+    "hard_exact_scheme_accuracy": {
+      "baseline": null,
+      "candidate": 0.9555084745762712,
+      "delta": null
+    },
+    "hard_pairwise_rhyme_recall": {
+      "baseline": null,
+      "candidate": 0.992052360916316,
+      "delta": null
+    },
+    "hard_pairwise_rhyme_precision": {
+      "baseline": null,
+      "candidate": 0.9348017621145375,
+      "delta": null
+    },
+    "evaluation_coverage": {
+      "baseline": 0.9984274963495451,
+      "candidate": 0.9984274963495451,
+      "delta": 0.0
+    },
+    "hard_pairwise_rhyme_f1": {
+      "baseline": null,
+      "candidate": 0.9625765479700612,
+      "delta": null
+    },
+    "pairwise_rhyme_recall": {
+      "baseline": 0.8505016484428738,
+      "candidate": 0.7869832309480326,
+      "delta": -0.06351841749484122
+    },
+    "hard_label_coverage": {
+      "baseline": null,
+      "candidate": 0.1592980087748903,
+      "delta": null
+    },
+    "exact_scheme_accuracy": {
+      "baseline": 0.47136910788615144,
+      "candidate": 0.43548205647429405,
+      "delta": -0.035887051411857385
+    },
+    "pairwise_rhyme_precision": {
+      "baseline": 0.6006767622621281,
+      "candidate": 0.7395025407863065,
+      "delta": 0.13882577852417843
+    },
+    "pairwise_rhyme_f1": {
+      "baseline": 0.7040851389693393,
+      "candidate": 0.7625044525388089,
+      "delta": 0.05841931356946961
+    }
+  }
+}

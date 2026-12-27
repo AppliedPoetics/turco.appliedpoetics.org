@@ -1,0 +1,25 @@
+{
+  "dataset": "PoeTree.en",
+  "source_corpus": "gutenberg",
+  "archive": {
+    "url": "https://zenodo.org/records/17414036/files/en.zip?download=1",
+    "version": "1.0.0",
+    "doi": "10.5281/zenodo.17414036",
+    "md5": "19912a9e048744f6eea150a15d829c2f",
+    "json_files": 40735,
+    "member_prefix": "en/"
+  },
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "language": {
+    "code": "en",
+    "detector": "langdetect",
+    "threshold": 0.9
+  },
+  "intended_jurisdictions": [
+    "US"
+  ],
+  "required_gutenberg_rights_statement": "Public domain in the USA."
+}

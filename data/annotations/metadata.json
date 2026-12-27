@@ -1,0 +1,8 @@
+{
+  "annotation_version": "0.1.0",
+  "name": "future-form-annotations-v0",
+  "description": "Empty public schema target for future reviewed poem-form data. Add records without changing the evaluation pipeline.",
+  "created": "2026-12-26",
+  "records": 0,
+  "sources": []
+}

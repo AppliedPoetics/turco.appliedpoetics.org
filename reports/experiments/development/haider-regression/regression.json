@@ -1,0 +1,62 @@
+{
+  "dataset": "haider",
+  "baseline": "reports/experiments/development/haider-independent",
+  "candidate": "reports/experiments/development/haider-final",
+  "baseline_disagreements": 479,
+  "candidate_disagreements": 478,
+  "fixed_count": 5,
+  "introduced_count": 4,
+  "changed_disagreement_count": 25,
+  "metrics": {
+    "foot_count_accuracy": {
+      "baseline": 0.7624309392265194,
+      "candidate": 0.7723756906077348,
+      "delta": 0.009944751381215422
+    },
+    "evaluation_coverage": {
+      "baseline": 0.9934497816593887,
+      "candidate": 0.9934497816593887,
+      "delta": 0.0
+    },
+    "hard_label_coverage": {
+      "baseline": null,
+      "candidate": 0.5065934065934066,
+      "delta": null
+    },
+    "hard_exact_line_pattern_accuracy": {
+      "baseline": null,
+      "candidate": 0.735357917570499,
+      "delta": null
+    },
+    "position_accuracy_on_length_matched": {
+      "baseline": 0.927289748790763,
+      "candidate": 0.9301344170053142,
+      "delta": 0.0028446682145512048
+    },
+    "foot_type_accuracy": {
+      "baseline": 0.7946127946127947,
+      "candidate": 0.813692480359147,
+      "delta": 0.019079685746352326
+    },
+    "beat_count_accuracy": {
+      "baseline": 0.6806629834254143,
+      "candidate": 0.6917127071823205,
+      "delta": 0.01104972375690616
+    },
+    "length_match_rate": {
+      "baseline": 0.856043956043956,
+      "candidate": 0.8549450549450549,
+      "delta": -0.001098901098901095
+    },
+    "retained_alternative_pattern_coverage": {
+      "baseline": 0.6901098901098901,
+      "candidate": 0.6901098901098901,
+      "delta": 0.0
+    },
+    "exact_line_pattern_accuracy": {
+      "baseline": 0.6010989010989011,
+      "candidate": 0.6032967032967033,
+      "delta": 0.00219780219780219
+    }
+  }
+}

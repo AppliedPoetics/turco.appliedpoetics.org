@@ -1,0 +1,41 @@
+{
+  "dataset": "Haider EPG64 SmallGold meter annotations",
+  "source": "data/sources/haider",
+  "generated_at": "2026-12-26T15:14:14.929999+00:00",
+  "analyzer": {
+    "name": "form-model",
+    "version": "0.1.0",
+    "rhyme_types": [
+      "perfect",
+      "slant"
+    ]
+  },
+  "poems_seen": 62,
+  "poems_evaluated": 62,
+  "lines_seen": 1218,
+  "lines_evaluated": 1212,
+  "exact_pattern_matches": 690,
+  "alternative_pattern_matches": 802,
+  "length_matches": 1025,
+  "position_matches_on_length_matched": 7759,
+  "positions_on_length_matched": 8434,
+  "foot_type_evaluated": 1192,
+  "foot_type_matches": 898,
+  "foot_count_evaluated": 1207,
+  "foot_count_matches": 900,
+  "analyzer_errors": 0,
+  "invalid_gold_records": 6,
+  "metrics": {
+    "exact_line_pattern_accuracy": 0.5693069306930693,
+    "retained_alternative_pattern_coverage": 0.6617161716171617,
+    "length_match_rate": 0.8457095709570958,
+    "position_accuracy_on_length_matched": 0.9199668010433958,
+    "foot_type_accuracy": 0.7533557046979866,
+    "foot_count_accuracy": 0.7456503728251864,
+    "evaluation_coverage": 0.9950738916256158
+  },
+  "m0_gate": {
+    "status": "measured_and_reported",
+    "note": "M0 requires measurement and reporting; it does not set a minimum agreement threshold."
+  }
+}

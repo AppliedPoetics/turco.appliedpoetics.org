@@ -1,0 +1,41 @@
+{
+  "dataset": "Chicago Rhyming Poetry Corpus (English)",
+  "source": "data/sources/chicago",
+  "generated_at": "2026-12-26T15:46:17.705526+00:00",
+  "analyzer": {
+    "name": "form-model",
+    "version": "0.2.0",
+    "prosodic_version": "3.10.0",
+    "rhyme_types": [
+      "perfect",
+      "slant"
+    ],
+    "include_repetition": true,
+    "slant_nucleus_max": 0.5,
+    "rhyme_grouping": "complete",
+    "poem_meter": true,
+    "max_alternatives": 32
+  },
+  "split": "development",
+  "poems_seen": 1067,
+  "stanzas_seen": 8903,
+  "stanzas_evaluated": 8889,
+  "exact_scheme_matches": 3870,
+  "pair_true_positive": 33196,
+  "pair_false_positive": 11784,
+  "pair_false_negative": 8965,
+  "analyzer_errors": 0,
+  "analyzer_warnings": 1,
+  "invalid_gold_records": 14,
+  "metrics": {
+    "exact_scheme_accuracy": 0.4353695578805265,
+    "pairwise_rhyme_precision": 0.7380168963983993,
+    "pairwise_rhyme_recall": 0.7873627285880316,
+    "pairwise_rhyme_f1": 0.7618916468711628,
+    "evaluation_coverage": 0.9984274963495451
+  },
+  "m0_gate": {
+    "status": "measured_and_reported",
+    "note": "M0 requires measurement and reporting; it does not set a minimum agreement threshold."
+  }
+}

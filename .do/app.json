@@ -1,0 +1,91 @@
+{
+  "name": "turco-applied-poetics",
+  "region": "nyc",
+  "domains": [
+    {
+      "domain": "turco.appliedpoetics.org",
+      "type": "PRIMARY"
+    }
+  ],
+  "services": [
+    {
+      "name": "api",
+      "github": {
+        "repo": "AppliedPoetics/turco.appliedpoetics.org",
+        "branch": "main",
+        "deploy_on_push": true
+      },
+      "dockerfile_path": "deploy/Dockerfile",
+      "source_dir": "/",
+      "http_port": 8000,
+      "instance_size_slug": "apps-d-4vcpu-16gb",
+      "instance_count": 1,
+      "health_check": {
+        "http_path": "/health",
+        "initial_delay_seconds": 900,
+        "period_seconds": 10,
+        "timeout_seconds": 5,
+        "failure_threshold": 12
+      },
+      "envs": [
+        {
+          "key": "FORM_MODEL_HOME",
+          "value": "/opt/form-model",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "FORM_MODEL_DEVICE",
+          "value": "cpu",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "FORM_MODEL_HOST",
+          "value": "0.0.0.0",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "FORM_MODEL_PORT",
+          "value": "8000",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "FORM_MODEL_BATCH_SIZE",
+          "value": "4",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "MODEL_BUCKET",
+          "value": "turco-applied-poetics",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "MODEL_REGION",
+          "value": "nyc3",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "MODEL_ARCHIVE_KEY",
+          "value": "development/dist/form-model-m4-v1.tar.gz",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "MODEL_ARCHIVE_SHA256",
+          "value": "949070f7ecfb9835e347f3bbfaa232b2c25f85f515e30d4b4c03acac66355e3a",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "DO_TURCO_ACCESS",
+          "value": "",
+          "type": "SECRET",
+          "scope": "RUN_TIME"
+        },
+        {
+          "key": "DO_TURCO_SECRET",
+          "value": "",
+          "type": "SECRET",
+          "scope": "RUN_TIME"
+        }
+      ]
+    }
+  ]
+}

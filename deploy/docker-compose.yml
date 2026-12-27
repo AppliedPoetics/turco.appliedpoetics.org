@@ -1,0 +1,16 @@
+services:
+  inference:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: form-model-m4:latest
+    environment:
+      FORM_MODEL_HOME: /opt/form-model
+      FORM_MODEL_DEVICE: cpu
+      FORM_MODEL_HOST: 0.0.0.0
+      FORM_MODEL_PORT: "8000"
+    volumes:
+      - ${MODEL_BUNDLE:-../dist/form-model-m4-v1}:/opt/form-model:ro
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

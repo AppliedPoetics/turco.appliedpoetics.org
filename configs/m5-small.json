@@ -1,0 +1,14 @@
+{
+  "output_path": "reports/m5/shortlist.json",
+  "seed": 5,
+  "generations": 4,
+  "population_size": 16,
+  "shortlist_size": 6,
+  "max_lines": 24,
+  "max_stanzas": 6,
+  "max_syllables": 16,
+  "crossover_probability": 0.35,
+  "diversity_weight": 0.5,
+  "structural_weight": 1.0,
+  "objective_weight": 1.0
+}

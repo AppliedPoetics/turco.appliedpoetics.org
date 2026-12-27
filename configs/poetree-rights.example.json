@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "entries": {},
+  "instructions": [
+    "Copy this file and add one entry under entries, keyed by the exact PoeTree poem id or source.id.",
+    "No poem is accepted without a matching entry. Review the underlying poem and Gutenberg ebook before setting status to cleared.",
+    "Replace every template value with reviewed information. The URL must be the canonical HTTPS Gutenberg ebook URL ending in the exact numeric gutenberg_ebook_id.",
+    "rights_statement must exactly match required_gutenberg_rights_statement in poetree-en.json; jurisdictions must match its intended_jurisdictions.",
+    "For a 2027 US release, us_pre_1932_publication may instead use a verified publication_year of 1931 or earlier; both Gutenberg fields may then be null. Unknown years may use us_pre_1932_scholarly_attestation without inferring a date. Other records may use us_scholarly_attestation to record direct expert US rights clearance."
+  ],
+  "entry_template": {
+    "status": "cleared",
+    "jurisdictions": [
+      "US"
+    ],
+    "reviewer": "REPLACE WITH REVIEWER NAME OR STABLE REVIEWER ID",
+    "reviewed_at": "REPLACE WITH ISO 8601 REVIEW DATE OR TIMESTAMP",
+    "gutenberg_ebook_id": "REPLACE WITH POSITIVE NUMERIC GUTENBERG EBOOK ID",
+    "gutenberg_url": "REPLACE WITH CANONICAL GUTENBERG EBOOK URL MATCHING THE NUMERIC ID",
+    "rights_statement": "Public domain in the USA."
+  }
+}

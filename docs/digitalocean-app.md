@@ -1,0 +1,46 @@
+# DigitalOcean App Platform API deployment
+
+This repository deploys the Turco M4/M5 FastAPI service as a single App Platform
+service named `api`. It has no static site, worker, or browser interface.
+
+The runtime image downloads this immutable model bundle from DigitalOcean Spaces
+when a container starts:
+
+- Space: `turco-applied-poetics` (`nyc3`)
+- Object: `development/dist/form-model-m4-v1.tar.gz`
+- SHA-256: `949070f7ecfb9835e347f3bbfaa232b2c25f85f515e30d4b4c03acac66355e3a`
+- Training run: `20261227T001807Z-448e9a050397`
+
+The loader verifies the archive checksum before extraction. Model weights and
+Space credentials are not stored in Git or in the runtime image.
+
+## Create or update the app
+
+Push this repository to `AppliedPoetics/turco.appliedpoetics.org` on `main`, then
+run with the credentials available in the environment:
+
+```bash
+python3 scripts/deploy_digitalocean.py
+```
+
+The script reads `.do/app.json`, injects `DO_TURCO_ACCESS` and `DO_TURCO_SECRET`
+as encrypted runtime-only App Platform secrets, and authenticates with
+`DIGITALOCEAN_API_KEY`. Subsequent pushes to `main` trigger deployments without
+changing those secrets.
+
+The app uses a dedicated 4 vCPU / 16 GiB instance and listens on port 8000. The
+health check allows 15 minutes for the initial model download and model load.
+
+## API
+
+- `GET /health` — readiness, model run ID, device, and calibration temperatures
+- `GET /version` — immutable model manifest and artifact hashes
+- `POST /v1/predict` — typed poetry questions with probabilities
+- `POST /v1/propose` — M5 form proposals with structural evidence
+
+See `docs/deployment.md` for prediction and proposal request examples.
+
+The primary hostname is `turco.appliedpoetics.org`. If the public DNS zone is
+managed outside DigitalOcean, create a CNAME from `turco` to the app's default
+`ondigitalocean.app` ingress and allow App Platform to complete certificate
+provisioning.

@@ -10,12 +10,16 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
 COPY src ./src
-COPY deploy/serve.py ./deploy/serve.py
+COPY deploy/serve.py deploy/requirements.txt ./deploy/
 
-# The base image is CPU-only. Use a target-specific NVIDIA/ROCm image and
-# matching PyTorch wheel for accelerated deployments.
-RUN uv sync --frozen --no-install-package torch \
-    && uv pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0
+# Install the tested dependency versions with a CPU-only Torch wheel. A separate
+# requirements file prevents the generic lock from pulling in unused CUDA wheels.
+RUN uv venv \
+    && uv pip install \
+      --extra-index-url https://download.pytorch.org/whl/cpu \
+      --index-strategy unsafe-best-match \
+      --requirement deploy/requirements.txt \
+    && uv pip install --no-deps .
 
 ENV PYTHONUNBUFFERED=1 \
     FORM_MODEL_HOME=/opt/form-model \

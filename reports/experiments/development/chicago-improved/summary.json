@@ -34,8 +34,8 @@
     "pairwise_rhyme_f1": 0.7618916468711628,
     "evaluation_coverage": 0.9984274963495451
   },
-  "m0_gate": {
+  "analyzer_validation": {
     "status": "measured_and_reported",
-    "note": "M0 requires measurement and reporting; it does not set a minimum agreement threshold."
+    "note": "Analyzer evaluation requires measurement and reporting; it does not set a minimum agreement threshold."
   }
 }

@@ -1,289 +1,224 @@
-# Form model — M0 symbolic analyzer
+# Form model
 
-This repository implements the first milestone of the poetry form-model
-outline: **CMUdict + Prosodic + rhyme detection, a structured form record per
-poem, and disagreement reports against the Haider and Chicago gold labels**.
-It does not generate poems or train subjective labels.
-
-## What is included
-
-- English plain-text parsing with stable line numbers and stanza breaks.
-- Vendored upstream CMUdict ARPABET variants, stress markers, and rime tools.
-- Prosodic 3.10 IPA syllables, best metrical parses, classical feet, and
-  retained alternative parses with explicitly heuristic ambiguity weights.
-- Within-stanza perfect/slant/assonance rhyme relations, pair evidence, and
-  normalized rhyme schemes.
-- Haider EPG64 TEI and Chicago raw-corpus readers.
-- JSON summaries plus JSONL disagreement and data-issue logs.
-- Pinned corpus downloads, package resources, tests, and schema/license docs.
+Tools for symbolic poetry-form analysis and a discriminative DeBERTa model that
+answers typed questions with probability distributions. The neural model does
+not generate poems.
 
 ## Setup
 
-Python 3.12 is recommended. The project uses `uv` in the commands below, but a
-normal virtual environment and `pip` work as well.
+Python 3.12 is recommended:
 
 ```bash
 uv python install 3.12
 uv sync --python 3.12 --extra dev
 ```
 
-`uv.lock` pins the resolved dependency set. Equivalent `venv`/`pip` setup also
-works: install the project with `.[dev]` in a Python 3.12 environment.
-
-Prosodic uses **eSpeak** for words missing from its dictionary. On Debian or
-Ubuntu:
+Prosodic uses eSpeak for words missing from its dictionary. On Debian/Ubuntu:
 
 ```bash
 sudo apt-get install espeak-ng libespeak-ng1 libespeak-ng-dev
 ```
 
-See Prosodic's documentation for macOS and Windows eSpeak installation.
-Analysis still works for dictionary-covered words without eSpeak, but coverage
-and evaluation results will differ.
+## Quickstart
 
-## Analyze a poem
+### 1. Analyze a poem symbolically
 
-Blank lines delimit stanzas. Output is JSON on stdout by default.
+Blank lines delimit stanzas. Analysis is local and does not call an LLM.
 
 ```bash
-.venv/bin/form-analyzer analyze poem.txt --output poem.form.json
-cat poem.txt | .venv/bin/form-analyzer analyze -
+uv run form-analyzer analyze poem.txt --forms all --output poem.form.json
+cat poem.txt | uv run form-analyzer analyze - --forms all
 ```
 
-Skip expensive or unneeded stages:
+The resulting form record contains meter, rhyme, repetition, and named-form
+constraint evidence. `match` means every constraint in the explicit structural
+specification passed; `candidate` means evidence is incomplete, not that the
+form is a positive match.
+
+To see which forms have analyzer and realizer specifications:
 
 ```bash
-.venv/bin/form-analyzer analyze poem.txt --no-meter
-.venv/bin/form-analyzer analyze poem.txt --no-rhyme
-.venv/bin/form-analyzer analyze poem.txt --rhyme-types perfect
+uv run form-analyzer forms
 ```
 
-The default accepts `perfect,slant`; `perfect,slant,assonance` is also
-available. Run whole-form checks with `--forms all` or a comma-separated list,
-for example `--forms villanelle,pantoum`. See
-[the form-record guide](docs/form-record.md) and
+See [the form-record guide](docs/form-record.md) and
 [whole-form specifications](docs/form-specs.md) for fields and limitations.
 
-## Reproduce the M0 evaluation
-
-Fetch the exact pinned, sparse corpus checkouts:
+### 2. Build a frozen training dataset
 
 ```bash
-.venv/bin/python scripts/fetch_m0_data.py
+uv run form-analyzer dataset build \
+  --fixtures configs/fixtures.json \
+  --output data/form-v1
+
+uv run form-analyzer dataset show data/form-v1
 ```
 
-Run both evaluators:
+This command is offline. It runs the analyzer and writes inspectable artifacts:
 
-```bash
-.venv/bin/form-analyzer evaluate-haider data/sources/haider
-.venv/bin/form-analyzer evaluate-chicago data/sources/chicago
+```text
+data/form-v1/
+  canonical.jsonl   # Analyzer-derived questions and labels
+  training.jsonl    # Frozen examples consumed by training
+  manifest.json     # Coverage, sources, versions, and split assignments
+  review.jsonl      # Pending human-review sample
+  skipped.jsonl     # Unknown labels and generation failures
 ```
 
-Each writes `summary.json`, `disagreements.jsonl`, and `data_issues.jsonl`
-under `reports/m0/<dataset>/`. After both runs, render a compact overview with
-`.venv/bin/python scripts/render_m0_report.py`; it writes `reports/m0/report.md`.
-For a quick smoke run, add `--limit 2` to Haider
-(poems) or `--limit 10` to Chicago (stanzas). Chicago also supports
-`--authors wyatt,pope` and `--rhyme-types`.
+The manifest reports positive and negative examples for every named form and
+warns when a form has no positive coverage. The supplied fixtures are only
+quatrains/octaves, so they primarily provide negative named-form supervision.
+Add real poems or realizers before expecting useful named-form classification.
 
-The M0 gate in the outline is to **measure and report** agreement; it does not
-specify a minimum passing percentage. Reports therefore describe measurement
-coverage and errors separately and do not invent a pass/fail threshold.
+Real poems can be included as JSONL with one object per line:
 
-## Version 0.5.0: M2.5 local reviewer
-
-M2.5 adds a local-only FastAPI review app for auditing question targets and form
-annotations. See [the reviewer guide](docs/m2.5.md).
+```json
+{"id":"poem-001","text":"First line\nSecond line","form_group":"pantoum","source":{"origin":"My licensed collection","license":"CC0-1.0"}}
+```
 
 ```bash
-.venv/bin/form-analyzer m2-gate --seeds 0
-.venv/bin/form-analyzer review serve
+uv run form-analyzer dataset build \
+  --fixtures configs/fixtures.json \
+  --poems licensed-poems.jsonl \
+  --output data/form-v2
+```
+
+`form_group` controls held-out-form assignment and is metadata, not an analyzer
+label. Only include poems you have permission to use.
+
+#### Optional LLM paraphrases
+
+Paraphrasing is a separate, explicit network-dependent step:
+
+```bash
+export FORM_MODEL_LLM_BASE_URL="http://localhost:8000/v1"
+export FORM_MODEL_LLM_MODEL="your-open-weights-model-id"
+export FORM_MODEL_LLM_API_KEY="optional-key"
+
+uv run form-analyzer dataset paraphrase data/form-v2 --variants 2
+```
+
+The LLM rewrites question text only. Canonical labels and options remain intact,
+and responses are validated and cached. See [the dataset guide](docs/datasets.md)
+for artifact schemas, cache configuration, and review requirements.
+
+Review the exact data being used:
+
+```bash
+uv run form-analyzer review serve --dataset data/form-v2
 # Open http://127.0.0.1:8765
 ```
 
-The queue includes filters and progress tracking. Record pages show the poem,
-question, target distribution, constraint evidence, and decision history. The
-reviewer dropdown defaults to **Doug**, with **Other…** for alternate names;
-customize it with `--reviewer` or `--reviewer-options`. Use `--blind` to hide
-analyzer answers until reviewers form an initial judgment.
+The reviewer is local-only; use SSH tunneling for a remote machine. New datasets
+require new review decisions. Approvals from the old review bundles do not
+carry over implicitly.
 
-Source annotations are never rewritten. Decisions are appended to
-`data/reviews/m2/decisions.jsonl` with locking, atomic writes, backups, reviewer
-identity, timestamps, and analyzer versions. `m2-gate` reads the latest decision
-per record, so UI approvals advance M2 without manual JSONL edits. Non-loopback
-hosts are rejected; use SSH tunneling for a droplet.
+### 3. Run the pipeline and ask a model
 
-## Version 0.6.0: M3 first model
-
-M3 adds the DeBERTa-v3-small training pipeline, option-marker collation,
-soft-target losses, held-out evaluation, checkpoints, and per-type temperature
-scaling. See [M3 first model](docs/m3.md).
+Run dataset construction and fine-tuning together. The dataset destination must
+be new, and training reads the exact artifact just created:
 
 ```bash
-uv run form-analyzer m3-smoke --device cuda --output-dir checkpoints/m3-smoke
-uv run form-analyzer m3-train configs/m3-small.json
+uv run form-analyzer pipeline run configs/train-small.json \
+  --fixtures configs/fixtures.json \
+  --poems licensed-poems.jsonl \
+  --data data/form-run-v1 \
+  --output-dir checkpoints/form-small
 ```
 
-The smoke command runs two real optimizer steps and writes
-`best_model/option_head.pt`, tokenizer files, a summary, and calibration data.
-The included full configuration remains fixture-scale; it is not yet the
-outline's eventual 200k-example training run or M4 real-poem evaluation.
+The command writes `pipeline-summary.json` beside the checkpoint and prints
+coverage warnings. Add `--paraphrase` only after configuring the paraphrase LLM,
+or `--smoke` for two optimizer steps.
 
-## Checkpoint status
-
-- **M1:** PASS — 9/9 positive instances and 21/21 intended near-miss detections.
-- **M2:** PASS — 89 questions and 7/7 intended target changes, with all 12
-  refreshed review records approved.
-
-See `reports/m1/report.md` and `reports/m2/report.md`.
-
-## Version 0.4.0: M2 questions and baselines
-
-Version 0.4.0 adds deterministic `noul`, `choice`, and `score` questions with
-soft targets, baseline metrics, and an OpenAI-compatible droplet client. See
-[M2 questions and baselines](docs/m2.md).
+You can also perform the steps independently. Training from an existing frozen
+file does **not** regenerate data, invoke the analyzer, or request paraphrases:
 
 ```bash
-.venv/bin/form-analyzer m2-generate iambic_quatrain --seed 42 --near-misses
-.venv/bin/form-analyzer m2-gate --seeds 0 --output-dir reports/m2
-# After configuring an OpenAI-compatible droplet:
-.venv/bin/form-analyzer m2-gate --seeds 0 --llm --output-dir reports/m2
+uv run form-analyzer train configs/train-small.json --data data/form-v2
+
+# Two optimizer steps with explicit output settings:
+uv run form-analyzer train configs/train-smoke.json \
+  --data data/form-v2 \
+  --smoke --device cuda --output-dir checkpoints/form-smoke
 ```
 
-The machine gate checks intended target changes for every near-miss. M2 remains
-`machine_passed_review_pending` until the small sample in
-`data/reviews/m2/review_sample.jsonl` is actually reviewed and every record is
-marked `agree`.
-
-## Version 0.3.0: future data and M1
-
-Version 0.3.0 adds versioned annotation bundles and the first generative
-milestone. See [M1 grammar and realizers](docs/m1.md) and
-[the future annotation schema](data/annotations/SCHEMA.md).
+Ask the saved neural checkpoint a natural-language question:
 
 ```bash
-# Validate/evaluate every current or future annotation bundle
-.venv/bin/form-analyzer evaluate-annotations data/annotations \
-  --output-dir reports/annotations/v0
-
-# Realize a built-in or custom JSON form spec
-.venv/bin/form-analyzer realize rhymed_quatrain --seed 42 --near-misses --analyze
-.venv/bin/form-analyzer realize path/to/spec.json --seed 42
-
-# Require every positive to match and every near-miss to fail as intended
-.venv/bin/form-analyzer m1-gate --seeds 0,1,2 --output-dir reports/m1
+uv run form-analyzer ask poem.txt "Can you tell what kind of poem this is?" \
+  --checkpoint checkpoints/form-small/best_model
 ```
 
-New annotation directories under `data/annotations*/` are discovered by the
-repository tests. Their source/license provenance, review status, and expected
-form outcomes are checked automatically; expected disagreements remain in the
-report rather than being forced to pass. Synthetic gate fixtures are not human
-validation data.
+Form-identification questions receive the registered form choices and `none`
+automatically. Other questions require explicit choices because the model is an
+option classifier:
 
-## Version 0.2.0 programming improvements
+```bash
+uv run form-analyzer ask poem.txt "Is this poem fourteen lines long?" \
+  --checkpoint checkpoints/form-small/best_model \
+  --options true,false
+```
 
-Version 0.2.0 adds configurable fixes without requiring new annotations:
+`analyze` is the symbolic analyzer; `ask` is neural inference. Neither command
+calls the other implicitly. See [the inference guide](docs/inference.md).
 
-- explicit `repetition` evidence for repeated end words;
-- a configurable slant-nucleus ceiling and nucleus/coda distances on links;
-- hybrid rhyme grouping: strong perfect/repetition groups plus weak merges that
-  require complete cross-group evidence (strict complete-link is also available);
-- pattern-deduplicated, foot/length-diverse meter alternatives;
-- optional poem-level meter consensus;
-- `hard`, `soft`, and `abstain` label statuses;
-- poem-wide global rhyme, exact/near line repetitions, refrains, and closing repetitions;
-- explicit villanelle, pantoum, sestina, and Shakespearean-sonnet checks;
-- deterministic development/validation poem splits and regression comparison reports.
+## Everyday commands
 
-Use `--help` on either evaluation command for all options. To reproduce the old
-rhyme behavior, use `--no-repetition --no-slant-nucleus-cap
---rhyme-grouping transitive`. Use `--no-poem-meter` for independent line
-selection. `scripts/compare_m0_reports.py` reports metric deltas and fixed,
-introduced, or changed disagreements between two runs.
+| Task | Command |
+| --- | --- |
+| Inspect analyzer/realizer capabilities | `form-analyzer forms` |
+| Analyze structure | `form-analyzer analyze poem.txt --forms all` |
+| Build canonical data offline | `form-analyzer dataset build --output DATASET` |
+| Inspect coverage and warnings | `form-analyzer dataset show DATASET` |
+| Explicitly add LLM paraphrases | `form-analyzer dataset paraphrase DATASET` |
+| Review a dataset | `form-analyzer review serve --dataset DATASET` |
+| Train without regenerating data | `form-analyzer train CONFIG --data DATASET` |
+| Build data and train together | `form-analyzer pipeline run CONFIG --data DATASET` |
+| Neural question answering | `form-analyzer ask POEM QUESTION --checkpoint MODEL` |
 
-## Current pinned baseline
+Direct generation and validation commands are also available:
+`generate-questions`, `validate-generation`, and `validate-realizers`.
 
-The complete [version 0.1.0 M0 agreement report](reports/m0/baseline/report.md)
-and JSONL logs are preserved in the working tree. New experiments are written
-under `reports/experiments/` instead of overwriting that baseline. Summary JSON
-and regression metrics are versioned; generated JSONL disagreement logs are
-kept locally and can be reproduced with the evaluation commands.
+## Contributor and design documentation
 
-| Evaluation | Main results | Coverage |
-| --- | --- | --- |
-| Haider: 62 poems, 1,212 valid lines | 56.93% exact best-parse accuracy; 66.17% retained-alternative coverage; 92.00% position accuracy on length-matched lines | 99.51%; 0 analyzer errors; 6 unannotated non-verse lines |
-| Chicago: 1,322 poems, 11,597 valid stanzas | 47.27% exact scheme accuracy; 61.62% pairwise precision; 85.15% pairwise recall; 71.50% pairwise F1 | 99.82%; 0 analyzer errors; 21 invalid gold records; 1 documented sanitation warning |
+- [Current architecture](docs/architecture.md)
+- [Analyzer evaluation](docs/experiments.md)
+- [Grammar and realizers](docs/realizers.md)
+- [Question generation and baselines](docs/generation.md)
+- [Human review](docs/reviewing.md)
+- [Training](docs/training.md)
+- [Dataset artifacts](docs/datasets.md)
+- [Extended question generation](docs/extended-questions.md)
+- [Neural inference](docs/inference.md)
 
-These are baselines for improving the oracle, not quality thresholds. Haider
-alternatives recover 112 lines beyond the best parse. In the Chicago
-disagreement logs, 25,028 false positives are direct slant links, making slant
-acceptance the first review target before M1.
+The earlier generation report contains 89 questions, all 7 intended near-miss
+changes, and 12 approved review records. It does not approve newly generated
+datasets.
 
-## Version 0.2.0 validation summary
+## Reproduce the pinned analyzer baseline
 
-The [experiment protocol and comparisons](docs/experiments.md) preserve both
-sides of the trade-offs. On Chicago validation, hybrid improves pair precision
-from 65.91% to 78.11% and F1 from 74.41% to 77.92%, but exact schemes decrease
-from 47.71% to 41.14%. It expands hard-label coverage from 16.29% to 18.28%;
-the baseline's smaller hard subset remains slightly more accurate. Hybrid is
-therefore the default for precision-sensitive labeling, not an exact-scheme
-winner. On Haider validation, independent selection remains the default because
-poem consensus did not reproduce its development-wide exact/foot-type gains.
+Fetch the pinned sparse corpus checkouts, then run the evaluators:
 
-The combined [validation report](reports/experiments/validation/report.md) and
-regression summaries are versioned. Generated JSONL logs remain reproducible
-locally.
+```bash
+uv run python scripts/fetch_corpora.py
+uv run form-analyzer evaluate-haider data/sources/haider
+uv run form-analyzer evaluate-chicago data/sources/chicago
+```
+
+The preserved baseline reports 56.93% exact best-parse accuracy on Haider and
+47.27% exact scheme accuracy on Chicago. These are diagnostics for improving the
+analyzer, not quality thresholds or evidence of poetic merit. See
+[the baseline report](reports/analyzer/baseline/report.md).
 
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest
-```
-
-## Source layout
-
-```text
-src/form_model/
-  analyzer.py          Prosodic/CMUdict orchestration
-  models.py            Serializable form-record dataclasses
-  poem.py              Plain-text line/stanza parsing
-  pronunciation.py     CMUdict, stress, and ARPABET rime primitives
-  rhyme.py             Rhyme groups, schemes, and pair comparisons
-  form_specs.py        Evidence-producing whole-poem form specifications
-  annotations.py       Versioned future-data bundles and evaluation
-  grammar.py           Generative form language and independent checks
-  realizer.py          CMUdict/Prosodic realizer and single-constraint mutations
-  m1.py                Executable M1 gate and realization output
-  questions.py         Typed questions and soft target distributions
-  baselines.py         Analyzer, uniform, and droplet LLM baselines
-  m2.py                M2 generation, baseline, and review gate
-  m3_data.py           Option/phonetic collation and holdout splits
-  m3_model.py          DeBERTa option classifier, loss, and calibration
-  m3_train.py          Optimizer, checkpoints, and held-out evaluation
-  m3.py                Smoke and config-driven training commands
-  reviews.py           Stable records and atomic append-only decisions
-  review_app.py        Local M2.5 FastAPI reviewer
-  splits.py            Deterministic poem-level development/validation splits
-  evaluation.py        Gold agreement metrics and disagreement logs
-  datasets/            Haider TEI and Chicago raw readers
-  resources/cmudict/   Pinned upstream dictionary and its license
-scripts/
-  fetch_m0_data.py     Pinned sparse corpus downloads
-  render_m0_report.py   Markdown overview of both evaluations
-  compare_m0_reports.py Fixed/introduced/changed disagreement comparison
-  evaluate_annotations.py Future-bundle evaluation without the CLI
-  compare_annotation_reports.py Future-data outcome regression comparison
-docs/
-  form-record.md
-  data-sources.md
-tests/
+uv run python -m pytest
 ```
 
 ## Important boundaries
 
-Alternative-parse weights are not calibrated probabilities. Rhyme and meter
-labels inherit analyzer and historical-pronunciation errors. The Haider report
-separates exact best-parse accuracy from alternative coverage, and the Chicago
-report separates exact scheme matches from pairwise rhyme precision/recall.
-These are diagnostics for improving the symbolic oracle before M1, not claims
-about poetic merit.
+Analyzer errors can become training labels. Synthetic-to-real calibration shift,
+class imbalance, generator artifacts, and LLM paraphrase errors require separate
+evaluation. Alternative-parse weights are not calibrated probabilities. The
+model scores structural criteria; it does not judge poetic quality.

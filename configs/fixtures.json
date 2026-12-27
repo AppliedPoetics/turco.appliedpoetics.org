@@ -1,0 +1,9 @@
+{
+  "forms": [
+    "rhymed_quatrain",
+    "iambic_quatrain",
+    "refrain_octave"
+  ],
+  "seeds": [0],
+  "include_near_misses": true
+}

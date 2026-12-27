@@ -6,7 +6,7 @@ import hashlib
 from typing import Literal
 
 DataSplit = Literal["all", "development", "validation"]
-_SPLIT_SALT = "form-model-m0-poem-split-v1"
+_SPLIT_SALT = "form-model-analyzer-poem-split-v2"
 
 
 def poem_in_split(identifier: str, split: DataSplit) -> bool:

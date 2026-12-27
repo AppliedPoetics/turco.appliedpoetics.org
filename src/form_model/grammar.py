@@ -246,14 +246,14 @@ def quatrain(
     stress: str | None = "-+-+-+-+-+",
     refrain: bool = False,
 ) -> GenerativeFormSpec:
-    """Create small deterministic fixtures for the M1 gate."""
+    """Create small deterministic fixtures for realizer validation."""
     if stress is not None and len(stress) != syllables:
         raise ValueError("The quatrain stress pattern must match its syllable count")
     first = StanzaSpec(
         tuple(LineSpec(syllables, stress, rhyme) for rhyme in ("a", "b", "a", "b"))
     )
     if not refrain:
-        return GenerativeFormSpec(name, (first,), "Four-line M1 fixture")
+        return GenerativeFormSpec(name, (first,), "Four-line realizer fixture")
     second = StanzaSpec(
         (
             LineSpec(syllables, stress, "a", repeat_of=1),

@@ -54,8 +54,8 @@
     "hard_label_coverage": 0.45364238410596025,
     "hard_exact_line_pattern_accuracy": 0.6642335766423357
   },
-  "m0_gate": {
+  "analyzer_validation": {
     "status": "measured_and_reported",
-    "note": "M0 requires measurement and reporting; it does not set a minimum agreement threshold."
+    "note": "Analyzer evaluation requires measurement and reporting; it does not set a minimum agreement threshold."
   }
 }

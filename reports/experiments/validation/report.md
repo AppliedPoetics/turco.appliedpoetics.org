@@ -1,6 +1,6 @@
-# M0 analyzer agreement report
+# Analyzer agreement report
 
-The M0 gate requires agreement to be measured and reported; the project outline
+Analyzer evaluation requires agreement to be measured and reported; the project outline
 does not define a minimum passing percentage. These results therefore report
 coverage, errors, and disagreements without inventing a pass/fail threshold.
 Machine-readable summaries and complete JSONL logs accompany this report.

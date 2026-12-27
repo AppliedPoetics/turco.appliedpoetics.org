@@ -1,10 +1,10 @@
-# M0 data sources and licensing
+# Analyzer data sources and licensing
 
 The evaluation data is external and is not committed to the project. Run
-`python scripts/fetch_m0_data.py` to create sparse, pinned checkouts under
+`python scripts/fetch_corpora.py` to create sparse, pinned checkouts under
 `data/sources/` and a manifest containing the exact commits.
 
-| Source | M0 role | License/status |
+| Source | Analyzer role | License/status |
 | --- | --- | --- |
 | [CMUdict](https://github.com/cmusphinx/cmudict), commit `74790861` | ARPABET pronunciations and stress | The upstream dictionary data has a permissive BSD-style license. Its copyright and conditions are preserved in `src/form_model/resources/cmudict/LICENSE`. |
 | [Prosodic](https://github.com/quadrismegistus/prosodic) 3.10.0 | IPA, syllables, metrical parses, phonetic rhyme relations | Apache-2.0 according to the package metadata and bundled license. The project pins version 3.10.0. eSpeak supplies pronunciations for words absent from Prosodic's dictionary. |
@@ -21,7 +21,7 @@ package data so installed command-line analysis works without a network call.
 
 ## Corpus-version note
 
-The project outline describes the English Haider sample as 64 poems and 1,212
+The architecture notes describe the English Haider sample as 64 poems and 1,212
 lines. The pinned meter directory currently parsed by this project contains 62
 poems and 1,218 `<l>` elements. Six are unannotated non-verse lines, leaving
 1,212 evaluated gold lines—the same line count as the outline, but not the same

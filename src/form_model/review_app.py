@@ -1,4 +1,4 @@
-"""Local-only, server-rendered M2.5 human review application."""
+"""Local-only, server-rendered human review application."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def _layout(title: str, body: str, store: ReviewStore) -> str:
     progress = store.progress()
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{_e(title)} · M2.5 Reviewer</title>
+<title>{_e(title)} · Form Reviewer</title>
 <style>
 :root{{--ink:#25231f;--muted:#6d6a63;--paper:#f7f5ef;--panel:#fff;--line:#ddd8cc;--accent:#245b50;--warn:#8a4b22}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}}
@@ -41,7 +41,7 @@ label{{display:block;font-weight:600;margin-top:12px}}input,select,textarea{{wid
 .bar{{height:8px;background:#e8e4da;border-radius:5px;overflow:hidden;min-width:90px}}.bar span{{display:block;height:100%;background:var(--accent)}}.prob{{display:grid;grid-template-columns:110px 1fr 60px;gap:8px;align-items:center}}
 details{{margin-top:12px}}pre{{white-space:pre-wrap;word-break:break-word;background:#f1eee7;padding:10px;border-radius:6px}}form.filters{{display:flex;gap:10px;align-items:end;flex-wrap:wrap}}form.filters label{{min-width:140px}}
 </style></head><body>
-<nav><strong><a href="/">M2.5 Reviewer</a></strong><a href="/">Queue</a><a href="/decisions">Decision log</a><span>{progress["approved"]}/{progress["records"]} agreed</span></nav>
+<nav><strong><a href="/">Form Reviewer</a></strong><a href="/">Queue</a><a href="/decisions">Decision log</a><span>{progress["approved"]}/{progress["records"]} agreed</span></nav>
 <main>{body}</main></body></html>"""
 
 
@@ -103,7 +103,7 @@ def create_app(
     default_reviewer: str = "Doug",
     reviewer_options: tuple[str, ...] | None = None,
 ) -> FastAPI:
-    app = FastAPI(title="M2.5 Local Reviewer", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Local Form Reviewer", docs_url=None, redoc_url=None)
     app.state.review_token = secrets.token_urlsafe(24)
     app.state.blind = blind
     app.state.default_reviewer = default_reviewer

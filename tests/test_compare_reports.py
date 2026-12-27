@@ -32,7 +32,7 @@ def test_regression_report_lists_fixed_introduced_and_changed(tmp_path):
     subprocess.run(
         [
             sys.executable,
-            "scripts/compare_m0_reports.py",
+            "scripts/compare_analyzer_reports.py",
             "--baseline",
             str(baseline),
             "--candidate",

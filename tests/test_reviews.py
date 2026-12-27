@@ -3,7 +3,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from form_model.m2 import _review_status
+from form_model.generation import _review_status
 from form_model.questions import QuestionTriple
 from form_model.review_app import create_app
 from form_model.reviews import ReviewStore, refresh_review_sample
@@ -75,7 +75,7 @@ def test_app_queue_review_post_and_blind_mode(tmp_path):
 
     response = client.get("/")
     assert response.status_code == 200
-    assert "M2.5 Reviewer" in response.text
+    assert "Form Reviewer" in response.text
     assert record_id in response.text
 
     response = client.get(f"/review/{record_id}")

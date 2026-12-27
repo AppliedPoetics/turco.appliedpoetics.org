@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 
 from form_model.form_specs import (
@@ -9,12 +11,14 @@ from form_model.form_specs import (
     evaluate_form_spec,
     evaluate_named_forms,
 )
+from form_model.grammar import GENERATIVE_SPECS
 from form_model.models import (
     FormRecord,
     LineRecord,
     PoemStructureRecord,
     StanzaRecord,
 )
+from form_model.questions import QuestionGenerator
 
 
 def repetitions(lines, key):
@@ -99,8 +103,7 @@ def test_villanelle_match_and_broken_refrain():
     assert any(constraint.status == "fail" for constraint in result.constraints)
 
 
-def test_pantoum_line_permutation():
-    lines = list("ABCDEFGHIJKLMNOP")
+def pantoum_record():
     stanza_lines = [
         ["A", "B", "C", "D"],
         ["B", "E", "D", "F"],
@@ -108,8 +111,56 @@ def test_pantoum_line_permutation():
         ["G", "C", "H", "A"],
     ]
     lines = [line for stanza in stanza_lines for line in stanza]
-    record = make_record(lines, [4, 4, 4, 4], ["abab"] * 4, [])
-    assert evaluate_form_spec(record, PANTOUM).status == "match"
+    return make_record(lines, [4, 4, 4, 4], ["abab"] * 4, [])
+
+
+def test_pantoum_line_permutation():
+    assert evaluate_form_spec(pantoum_record(), PANTOUM).status == "match"
+
+
+def test_named_form_questions_use_match_and_constraint_labels():
+    poem = SimpleNamespace(spec=GENERATIVE_SPECS["rhymed_quatrain"], seed=0)
+    triples = QuestionGenerator().generate(
+        poem, pantoum_record(), named_forms=("pantoum",)
+    )
+    named = {triple.question.key: triple for triple in triples}
+    assert named["named_form_pantoum"].target == {"true": 1.0}
+    assert named["named_form"].target == {"form_pantoum": 1.0}
+    constraints = [
+        triple
+        for key, triple in named.items()
+        if key.startswith("named_form_pantoum_constraint_")
+    ]
+    assert len(constraints) == len(PANTOUM.refrain_lines) + 3
+    assert all(triple.target == {"true": 1.0} for triple in constraints)
+
+    broken = pantoum_record()
+    broken.lines[4].text = "A broken refrain"
+    broken.poem_structure.repeated_lines = repetitions(
+        [line.text for line in broken.lines], lambda text: text
+    )
+    broken_triples = QuestionGenerator().generate(
+        poem, broken, named_forms=("pantoum",)
+    )
+    broken_named = {triple.question.key: triple for triple in broken_triples}
+    assert broken_named["named_form_pantoum"].target == {"false": 1.0}
+    key = "named_form_pantoum_constraint_refrain_line_2"
+    assert broken_named[key].target == {"false": 1.0}
+
+
+def test_named_form_questions_skip_candidate_labels():
+    record = pantoum_record()
+    record.poem_structure = None
+    assert evaluate_form_spec(record, PANTOUM).status == "candidate"
+    poem = SimpleNamespace(spec=GENERATIVE_SPECS["rhymed_quatrain"], seed=0)
+    triples = QuestionGenerator().generate(poem, record, named_forms=("pantoum",))
+    keys = {triple.question.key for triple in triples}
+    assert "named_form" not in keys
+    assert "named_form_pantoum" not in keys
+    named_constraints = {
+        key for key in keys if key.startswith("named_form_pantoum_constraint_")
+    }
+    assert named_constraints == {"named_form_pantoum_constraint_line_count"}
 
 
 def test_sestina_end_word_permutation():

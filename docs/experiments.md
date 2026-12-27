@@ -2,7 +2,7 @@
 
 ## Protocol
 
-Version 0.1.0 reports are preserved under `reports/m0/baseline/`. Version 0.2.0
+Version 0.1.0 reports are preserved under `reports/analyzer/baseline/`. Version 0.2.0
 experiments use `form_model.splits` to assign poems deterministically: 80% to
 development and 20% to validation. The split is based on salted SHA-256 poem
 IDs, not input order or Python's randomized hash.
@@ -117,7 +117,7 @@ form-analyzer evaluate-haider data/sources/haider \
   --split development --poem-meter --poem-meter-max-delta 0.5 \
   --output-dir reports/experiments/development/haider-final
 
-python scripts/compare_m0_reports.py \
+python scripts/compare_analyzer_reports.py \
   --dataset haider \
   --baseline reports/experiments/development/haider-independent \
   --candidate reports/experiments/development/haider-final \
@@ -140,7 +140,7 @@ form-analyzer evaluate-haider data/sources/haider \
   --split validation --no-poem-meter --max-alternatives 16 \
   --output-dir reports/experiments/validation/haider-independent
 
-python scripts/render_m0_report.py \
+python scripts/render_analyzer_report.py \
   --report-dir reports/experiments/validation \
   --haider-dir reports/experiments/validation/haider-independent \
   --chicago-dir reports/experiments/validation/chicago-hybrid

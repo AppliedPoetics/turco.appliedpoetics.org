@@ -1,28 +1,37 @@
 # Human review records
 
 This directory stores small, deliberately reviewable samples rather than
-training-label annotations. Files are created with `pending` statuses and are
-preserved on subsequent gate runs.
+training-label annotations. Files begin with `pending` statuses and are preserved
+on subsequent validation runs.
 
-For M2, edit `m2/review_sample.jsonl` after checking each generated target
-against its analyzer evidence:
+For the generation bundle, inspect `generation/review_sample.jsonl` and compare
+each generated target with its analyzer evidence:
 
-- `agree`: generated target matches the evidence;
-- `disagree`: generated target is wrong and blocks the M2 gate;
+- `agree`: the generated target matches the evidence;
+- `disagree`: the target is wrong and fails validation;
 - `pending`: review remains incomplete.
 
-Include a reviewer identifier and notes for ambiguous cases. Do not mark records
-approved merely to advance the gate. Completed reviews and future annotation
-bundles serve different purposes: this directory is for milestone acceptance,
-while `data/annotations/` is for reusable form-evaluation data.
+Include a reviewer identifier and notes for ambiguous cases. Do not approve
+records merely to complete validation. Completed reviews and reusable annotation
+bundles serve different purposes: this directory contains review audit data,
+while `data/annotations/` contains form-evaluation data.
 
-## M2.5 browser interface
+## Browser interface
 
-Run `form-analyzer review serve` and open `http://127.0.0.1:8765`. The interface
-provides filtering, evidence display, blind review, and decision history. It
-stores decisions in `m2/decisions.jsonl` without changing the source sample.
-`decisions.bak`, lock, and temporary files are ignored by Git. See
-`docs/m2.5.md` for SSH tunneling and the gate workflow.
+For a frozen dataset, use:
+
+```bash
+form-analyzer review serve --dataset DATASET
+```
+
+For the standalone generation bundle, run `form-analyzer review serve`. Open
+`http://127.0.0.1:8765`. The interface provides filtering, evidence display,
+blind review, and decision history. It appends decisions without changing the
+source sample. Backup, lock, and temporary files are ignored by Git. See
+`docs/reviewing.md` for SSH tunneling and validation.
+
+Record IDs use the `review-` prefix. Existing bundles and decision logs use the
+same migrated IDs so historical decisions remain connected to their records.
 
 When analyzer changes affect question content, use `form-analyzer review refresh`
 to archive the old verdict and create a new bundle. Only identical approved

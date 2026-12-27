@@ -2,7 +2,7 @@
 
 `form-analyzer analyze` emits one JSON object per poem. It is an analyzer
 record, not a probability estimate from the future discriminative model.
-Version 0.1.0 records and reports remain preserved under `reports/m0/baseline/`.
+Version 0.1.0 records and reports remain preserved under `reports/analyzer/baseline/`.
 
 ## Top-level fields
 
@@ -96,7 +96,7 @@ preserved in `conflicts` and warnings. `transitive` grouping remains available
 to reproduce the old union-find behavior.
 
 Chicago `RHYME` labels are local stanza labels. Cross-stanza `RHYME-POEM`
-labels are parsed and retained by the corpus reader but are not part of the M0
+labels are parsed and retained by the corpus reader but are not part of the Analyzer
 local-scheme score.
 
 ## Poem-wide structure

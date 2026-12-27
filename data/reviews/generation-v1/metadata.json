@@ -1,0 +1,10 @@
+{
+  "reason": "Fix near-miss poem text/target alignment",
+  "archive": "data/reviews/archive-v0",
+  "review_file": "data/reviews/generation-v1/review_sample.jsonl",
+  "decision_file": "data/reviews/generation-v1/decisions.jsonl",
+  "records": 12,
+  "carried_agreements": 8,
+  "pending_reviews": 4,
+  "analyzer_version": "0.5.2"
+}

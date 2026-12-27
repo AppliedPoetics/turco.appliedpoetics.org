@@ -1,4 +1,4 @@
-"""Review records, append-only decisions, and evidence for M2.5."""
+"""Review records, append-only decisions, and analyzer evidence."""
 
 from __future__ import annotations
 
@@ -95,7 +95,8 @@ class ReviewStore:
         )
         if not self.review_path.exists():
             raise FileNotFoundError(
-                f"Review source not found: {self.review_path}. Run m2-gate first."
+                f"Review source not found: {self.review_path}. "
+                "Run validate-generation first."
             )
         self._records = [
             ReviewRecord(
@@ -144,7 +145,7 @@ class ReviewStore:
         canonical = dict(payload)
         canonical.pop("review", None)
         serialized = json.dumps(canonical, sort_keys=True, ensure_ascii=False)
-        return "m2-" + hashlib.sha256(serialized.encode()).hexdigest()[:16]
+        return "review-" + hashlib.sha256(serialized.encode()).hexdigest()[:16]
 
     def _read_decisions(self) -> list[ReviewDecision]:
         decisions = []
@@ -296,10 +297,12 @@ def refresh_review_sample(
     reason: str,
     archive_name: str = "archive-v0",
     triples: list[Any] | None = None,
+    llm_paraphrases: bool = False,
+    paraphrase_variants: int = 2,
 ) -> dict[str, Any]:
     """Archive a reviewed bundle and refresh it without losing its verdict."""
     from form_model import __version__
-    from form_model.m2 import _select_review_sample, generate_questions
+    from form_model.generation import _select_review_sample, generate_questions
 
     review_path = Path(review_path)
     decision_path = Path(decision_path)
@@ -316,8 +319,13 @@ def refresh_review_sample(
         shutil.copy2(decision_path, archive / "decisions.jsonl")
 
     if triples is None:
-        triples = generate_questions(seeds=seeds)
+        triples = generate_questions(
+            seeds=seeds,
+            llm_paraphrases=llm_paraphrases,
+            paraphrase_variants=paraphrase_variants,
+        )
     selected = _select_review_sample(triples)
+
     def review_key(payload: dict[str, Any]) -> tuple[Any, ...]:
         source = payload.get("source", {})
         mutation = source.get("mutation") or {}

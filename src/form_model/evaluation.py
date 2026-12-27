@@ -1,4 +1,4 @@
-"""M0 agreement measurements and disagreement logs."""
+"""Analyzer agreement measurements and disagreement logs."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def evaluate_chicago(
     path: str | Path,
     *,
     analyzer: FormAnalyzer | None = None,
-    output_dir: str | Path = "reports/m0/chicago",
+    output_dir: str | Path = "reports/analyzer/chicago",
     limit: int | None = None,
     authors: set[str] | None = None,
     split: DataSplit = "all",
@@ -276,12 +276,12 @@ def evaluate_chicago(
             ),
         }
     )
-    summary["m0_gate"] = {
+    summary["analyzer_validation"] = {
         "status": "measured_and_reported"
         if summary["stanzas_evaluated"]
         else "not_measured",
         "note": (
-            "M0 requires measurement and reporting; "
+            "Analyzer evaluation requires measurement and reporting; "
             "it does not set a minimum agreement threshold."
         ),
     }
@@ -319,7 +319,7 @@ def evaluate_haider(
     path: str | Path,
     *,
     analyzer: FormAnalyzer | None = None,
-    output_dir: str | Path = "reports/m0/haider",
+    output_dir: str | Path = "reports/analyzer/haider",
     limit: int | None = None,
     split: DataSplit = "all",
 ) -> dict[str, Any]:
@@ -552,12 +552,12 @@ def evaluate_haider(
             ),
         }
     )
-    summary["m0_gate"] = {
+    summary["analyzer_validation"] = {
         "status": "measured_and_reported"
         if summary["lines_evaluated"]
         else "not_measured",
         "note": (
-            "M0 requires measurement and reporting; "
+            "Analyzer evaluation requires measurement and reporting; "
             "it does not set a minimum agreement threshold."
         ),
     }

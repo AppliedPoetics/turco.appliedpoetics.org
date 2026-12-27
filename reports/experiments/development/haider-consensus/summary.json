@@ -44,8 +44,8 @@
     "beat_count_accuracy": 0.6939226519337016,
     "evaluation_coverage": 0.9934497816593887
   },
-  "m0_gate": {
+  "analyzer_validation": {
     "status": "measured_and_reported",
-    "note": "M0 requires measurement and reporting; it does not set a minimum agreement threshold."
+    "note": "Analyzer evaluation requires measurement and reporting; it does not set a minimum agreement threshold."
   }
 }

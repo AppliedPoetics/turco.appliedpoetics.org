@@ -51,8 +51,8 @@
     "hard_pairwise_rhyme_recall": 0.992052360916316,
     "hard_pairwise_rhyme_f1": 0.9625765479700612
   },
-  "m0_gate": {
+  "analyzer_validation": {
     "status": "measured_and_reported",
-    "note": "M0 requires measurement and reporting; it does not set a minimum agreement threshold."
+    "note": "Analyzer evaluation requires measurement and reporting; it does not set a minimum agreement threshold."
   }
 }

@@ -25,6 +25,7 @@ class FakeTokenizer:
 
     def __init__(self):
         self.next_id = 10
+        self.encoded_texts = []
 
     def __len__(self):
         return 1000
@@ -36,6 +37,7 @@ class FakeTokenizer:
         return 100 + int(token.split("_")[-1].rstrip(">"))
 
     def encode(self, text, add_special_tokens=False):
+        self.encoded_texts.append(text)
         return [
             self.next_id + sum(ord(char) for char in word) % 50 for word in text.split()
         ]
@@ -103,6 +105,77 @@ def test_collator_preserves_markers_targets_and_types():
     assert not batch["is_ordinal"][0]
     assert batch["is_ordinal"][1]
     assert batch["input_ids"].shape[1] <= 64
+
+
+def test_syllable_question_encodes_only_its_referenced_line():
+    tokenizer = FakeTokenizer()
+    collator = OptionMarkerCollator(tokenizer, phonetic=False)
+    poem = """Like a wind going in the tops of the sessile oak, the holm oak,
+the living harp, the dead harp. Debt’s fingers
+sparkle as they play, as if they wore rings. They wear nothing.
+I’m watching, I’m listening for the curse they remove from the air.
+The air that spoke to us kindly, or allowed kind words
+to move, from mouth to ear, from ear to the amen of tarrying."""
+    options = (
+        QuestionOption("true", "True", "The statement is correct."),
+        QuestionOption("false", "False", "The statement is not correct."),
+    )
+    example = QuestionTriple(
+        poem,
+        Question(
+            "line_1_syllables",
+            "noul",
+            "Does line 1 contain exactly 10 syllables?",
+            options,
+        ),
+        {"false": 1.0},
+        {"interface": "regression_test"},
+    )
+
+    collator([example], max_length=384)
+
+    assert tokenizer.encoded_texts[-1] == poem.splitlines()[0]
+
+
+def test_syllable_paraphrase_uses_criteria_without_narrowing_other_rules():
+    poem = "first line\nsecond line"
+    options = (
+        QuestionOption("true", "True", "The statement is correct."),
+        QuestionOption("false", "False", "The statement is not correct."),
+    )
+    syllable_example = QuestionTriple(
+        poem,
+        Question(
+            "line_2_syllables",
+            "noul",
+            "Is the syllable count of line 2 equal to 2?",
+            options,
+            {"rule": "syllable_count", "line": 2},
+        ),
+        {"true": 1.0},
+        {},
+    )
+    tokenizer = FakeTokenizer()
+    collator = OptionMarkerCollator(tokenizer, phonetic=False)
+    collator([syllable_example])
+    assert tokenizer.encoded_texts[-1] == "second line"
+
+    rhyme_example = QuestionTriple(
+        poem,
+        Question(
+            "rhyme_scheme",
+            "noul",
+            "Does this poem have a rhyme scheme?",
+            options,
+            {"rule": "rhyme_scheme"},
+        ),
+        {"false": 1.0},
+        {},
+    )
+    tokenizer = FakeTokenizer()
+    collator = OptionMarkerCollator(tokenizer, phonetic=False)
+    collator([rhyme_example])
+    assert tokenizer.encoded_texts[-1] == poem
 
 
 def test_phonetic_renderer_uses_cmu_variants():

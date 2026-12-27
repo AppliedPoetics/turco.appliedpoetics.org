@@ -7,10 +7,27 @@ from typing import Any, Iterable
 
 import torch
 
+from form_model.poem import Poem
 from form_model.pronunciation import CMUDictionary
-from form_model.questions import QuestionTriple
+from form_model.questions import Question, QuestionTriple
 
 _WORD = re.compile(r"[^\W\d_]+(?:['’\-][^\W\d_]+)*", re.UNICODE)
+_SYLLABLE_QUESTION = re.compile(
+    r"Does line ([1-9]\d*) contain exactly [1-9]\d* syllables\?"
+)
+
+
+def _syllable_question_line(question: Question) -> int | None:
+    """Return the referenced line for a line-local syllable-count question."""
+    if question.type != "noul":
+        return None
+    criteria = question.criteria
+    if criteria.get("rule") == "syllable_count":
+        number = criteria.get("line")
+        if type(number) is int and number >= 1:
+            return number
+    match = _SYLLABLE_QUESTION.fullmatch(question.text)
+    return int(match.group(1)) if match is not None else None
 
 
 class PhoneticRenderer:
@@ -59,6 +76,17 @@ class OptionMarkerCollator:
     def _encode(self, text: str) -> list[int]:
         return self.tokenizer.encode(text, add_special_tokens=False)
 
+    @staticmethod
+    def _poem_text(triple: QuestionTriple) -> str:
+        """Keep syllable questions line-local; retain context for other rules."""
+        number = _syllable_question_line(triple.question)
+        if number is None:
+            return triple.poem_text
+        lines = Poem.from_text(triple.poem_text).lines
+        if number > len(lines):
+            return triple.poem_text
+        return lines[number - 1].text
+
     def _input_ids(
         self, triple: QuestionTriple, max_length: int
     ) -> tuple[list[int], list[int]]:
@@ -77,7 +105,8 @@ class OptionMarkerCollator:
             ids.extend(self._encode(f"{option.text} {option.criteria}"))
         ids.append(self.tokenizer.sep_token_id)
         prefix_length = len(ids)
-        poem = self.renderer(triple.poem_text) if self.renderer else triple.poem_text
+        poem_text = self._poem_text(triple)
+        poem = self.renderer(poem_text) if self.renderer else poem_text
         poem_ids = self._encode(poem)
         available = max_length - prefix_length - 1
         if available < 1:

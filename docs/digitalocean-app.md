@@ -45,3 +45,16 @@ The primary hostname is `turco.appliedpoetics.org`. If the public DNS zone is
 managed outside DigitalOcean, create a CNAME from `turco` to the app's default
 `ondigitalocean.app` ingress and allow App Platform to complete certificate
 provisioning.
+
+## GitHub Container Registry
+
+`.github/workflows/container.yml` builds the same API image for `linux/amd64` on
+pushes to `main` and on manual workflow runs. It publishes both tags below using
+the workflow token's `packages: write` permission:
+
+- `ghcr.io/appliedpoetics/turco-api:latest`
+- `ghcr.io/appliedpoetics/turco-api:<full-commit-sha>`
+
+Build layers are cached with GitHub Actions Cache. The workflow logs the immutable
+image digest in its job summary. Model weights remain external to the image and
+are downloaded and verified only when the container starts.

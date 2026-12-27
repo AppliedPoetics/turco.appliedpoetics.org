@@ -1,4 +1,4 @@
-name: Build and publish API container
+name: Build, publish, and deploy API
 
 on:
   push:
@@ -16,6 +16,7 @@ permissions:
 
 env:
   IMAGE_NAME: ghcr.io/appliedpoetics/turco-api
+  DIGITALOCEAN_APP_ID: eee55eba-a6b7-43b4-afe7-e294a91ff9eb
 
 jobs:
   publish:
@@ -61,3 +62,18 @@ jobs:
             echo "- \`${{ env.IMAGE_NAME }}:${{ github.sha }}\`"
             echo "- Digest: \`${{ steps.image.outputs.digest }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://turco.appliedpoetics.org
+    steps:
+      - name: Install doctl
+        uses: digitalocean/action_doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_API_KEY }}
+
+      - name: Deploy current main to App Platform
+        run: doctl apps create-deployment "$DIGITALOCEAN_APP_ID" --force-build

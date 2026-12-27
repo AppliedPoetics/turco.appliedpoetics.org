@@ -27,10 +27,23 @@ python3 scripts/deploy_digitalocean.py
 The script reads `.do/app.json`, injects `DO_TURCO_ACCESS` and `DO_TURCO_SECRET`
 as encrypted runtime-only App Platform secrets, and authenticates with
 `DIGITALOCEAN_API_KEY`. The app uses DigitalOcean's generic public-Git source
-integration. After pushing changes to `main`, rerun the deployment script to
-roll them out without changing the stored secrets. Existing apps are deployed
-with `force_build: true` so App Platform pulls the current commit rather than a
-cached earlier revision.
+integration. Use this script when changing the app specification or performing
+a manual rollout. Existing apps are deployed with `force_build: true` so App
+Platform pulls the current commit rather than a cached earlier revision.
+
+## Continuous deployment
+
+Every push to `main` runs `.github/workflows/container.yml`. After the API image
+is built and published successfully, the workflow's `deploy` job runs
+`doctl apps create-deployment "$DIGITALOCEAN_APP_ID" --force-build`. A manual
+`workflow_dispatch` run follows the same publish-then-deploy path. Deployment
+requests are serialized by the workflow's existing `main` concurrency group.
+
+The job authenticates with the repository's `DIGITALOCEAN_API_KEY` Actions
+secret. The app ID is stored in the workflow's `DIGITALOCEAN_APP_ID` environment
+variable. This job only creates a deployment; it does not rewrite the app spec,
+so the model Space credentials remain encrypted App Platform runtime secrets
+and are not needed in GitHub Actions.
 
 The app uses a dedicated 4 vCPU / 16 GiB instance and listens on port 8000. The
 health check allows two minutes before its first probe, then retries for another

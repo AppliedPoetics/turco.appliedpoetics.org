@@ -25,8 +25,9 @@ python3 scripts/deploy_digitalocean.py
 
 The script reads `.do/app.json`, injects `DO_TURCO_ACCESS` and `DO_TURCO_SECRET`
 as encrypted runtime-only App Platform secrets, and authenticates with
-`DIGITALOCEAN_API_KEY`. Subsequent pushes to `main` trigger deployments without
-changing those secrets.
+`DIGITALOCEAN_API_KEY`. The app uses DigitalOcean's generic public-Git source
+integration. After pushing changes to `main`, rerun the deployment script to
+roll them out without changing the stored secrets.
 
 The app uses a dedicated 4 vCPU / 16 GiB instance and listens on port 8000. The
 health check allows 15 minutes for the initial model download and model load.

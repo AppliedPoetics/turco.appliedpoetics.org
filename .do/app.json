@@ -10,10 +10,9 @@
   "services": [
     {
       "name": "api",
-      "github": {
-        "repo": "AppliedPoetics/turco.appliedpoetics.org",
-        "branch": "main",
-        "deploy_on_push": true
+      "git": {
+        "repo_clone_url": "https://github.com/AppliedPoetics/turco.appliedpoetics.org.git",
+        "branch": "main"
       },
       "dockerfile_path": "deploy/Dockerfile",
       "source_dir": "/",

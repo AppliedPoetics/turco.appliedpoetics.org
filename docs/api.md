@@ -37,6 +37,14 @@ uv run --no-sync python scripts/export_openapi.py
 Requests and responses use `application/json`. The API does not require training
 or evaluation targets and callers must not include them.
 
+## Browser access
+
+The writing lab at `https://appliedpoetics.org` (and its `www` variant) can call
+the inference and proposal endpoints directly. Local development origins on port
+4321 are also allowed. Set `FORM_MODEL_CORS_ORIGINS` to a comma-separated origin
+list to change this allowlist; do not include paths or trailing slashes. Browser
+preflights accept `GET` and `POST` with `Accept` and `Content-Type` headers.
+
 ## Prediction
 
 ```bash

@@ -164,3 +164,50 @@ def test_duplicate_option_ids_are_rejected():
         },
     )
     assert response.status_code == 400
+
+
+def test_writing_lab_origin_can_make_browser_requests():
+    app = client()
+    origin = "https://appliedpoetics.org"
+    preflight = app.options(
+        "/v1/predict",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert preflight.status_code == 200
+    assert preflight.headers["access-control-allow-origin"] == origin
+    assert "POST" in preflight.headers["access-control-allow-methods"]
+
+    response = app.post(
+        "/v1/predict",
+        headers={"Origin": origin},
+        json={
+            "poem": "A line",
+            "questions": [
+                {
+                    "key": "structure",
+                    "type": "noul",
+                    "text": "Is this one line?",
+                    "options": [{"id": "true", "text": "True"}],
+                }
+            ],
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+
+
+def test_unconfigured_cross_origin_browser_request_is_rejected():
+    response = client().options(
+        "/v1/predict",
+        headers={
+            "Origin": "https://example.com",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert response.status_code == 400
+    assert "access-control-allow-origin" not in response.headers

@@ -9,6 +9,7 @@ from typing import Annotated, Any, Literal
 
 import uvicorn
 from fastapi import Body, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -154,6 +155,19 @@ def create_app(
                 "description": "M5 form specifications with feasibility evidence.",
             },
         ],
+    )
+    allowed_origins = os.environ.get(
+        "FORM_MODEL_CORS_ORIGINS",
+        "https://appliedpoetics.org,https://www.appliedpoetics.org,"
+        "http://localhost:4321,http://127.0.0.1:4321",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[origin.strip() for origin in allowed_origins.split(",") if origin.strip()],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Accept", "Content-Type"],
+        allow_credentials=False,
+        max_age=600,
     )
     app.state.predictor = predictor
     app.state.manifest = manifest

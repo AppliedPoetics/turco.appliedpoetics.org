@@ -1,7 +1,8 @@
 # DigitalOcean App Platform API deployment
 
 This repository deploys the Turco M4/M5 FastAPI service as a single App Platform
-service named `api`. It has no static site, worker, or browser interface.
+service named `api`. It serves the static model explainer at `/` alongside the
+API. There is no separate static-site, worker, or job component.
 
 The runtime image downloads this immutable model bundle from DigitalOcean Spaces
 when a container starts:

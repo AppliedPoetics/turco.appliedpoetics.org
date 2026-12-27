@@ -4,3 +4,4 @@ recursive-include scripts *.py
 recursive-include data/annotations *.md *.json *.jsonl
 recursive-include data/reviews *.md *.jsonl
 recursive-include configs *.json
+recursive-include src/form_model/static *.html *.png

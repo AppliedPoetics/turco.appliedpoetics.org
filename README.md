@@ -47,8 +47,9 @@ and a novelty score that helps a shortlist span genuinely different ideas.
 ## Model explainer
 
 For an approachable introduction independent of the API specification, open the
-standalone [Turco explainer](docs/explainer.html). It uses the Applied Poetics
-editorial style and makes no JavaScript or API calls.
+[Turco explainer](https://turco.appliedpoetics.org/) at the service root. Its
+standalone source is `src/form_model/static/index.html`; it uses the Applied
+Poetics editorial style and makes no JavaScript or API calls.
 
 ## API documentation
 

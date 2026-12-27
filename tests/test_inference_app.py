@@ -103,6 +103,21 @@ def test_m5_proposal_endpoint():
     assert request["max_questions_per_candidate"] == 32
 
 
+def test_explainer_is_served_at_root_with_local_assets():
+    app = client()
+    response = app.get("/")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "A poem has a" in response.text
+    assert "shape." in response.text
+    assert 'src="assets/applied-poetics-logo.png"' in response.text
+    assert app.get("/docs/explainer.html").status_code == 404
+    logo = app.get("/assets/applied-poetics-logo.png")
+    assert logo.status_code == 200
+    assert logo.headers["content-type"] == "image/png"
+    assert logo.content.startswith(b"\x89PNG\r\n\x1a\n")
+
+
 def test_openapi_documents_request_and_response_contracts():
     app = client()
     response = app.get("/openapi.json")

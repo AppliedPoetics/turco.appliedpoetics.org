@@ -9,6 +9,8 @@ from typing import Annotated, Any, Literal
 
 import uvicorn
 from fastapi import Body, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from form_model.m3_predict import OptionDebertaPredictor
@@ -156,6 +158,17 @@ def create_app(
     app.state.predictor = predictor
     app.state.manifest = manifest
     app.state.proposal_service = proposal_service
+
+    static_directory = Path(__file__).resolve().parent / "static"
+    app.mount(
+        "/assets",
+        StaticFiles(directory=static_directory / "assets"),
+        name="explainer-assets",
+    )
+
+    @app.get("/", include_in_schema=False)
+    def explainer() -> FileResponse:
+        return FileResponse(static_directory / "index.html", media_type="text/html")
 
     @app.get(
         "/health",

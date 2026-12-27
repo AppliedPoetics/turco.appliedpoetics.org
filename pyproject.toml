@@ -37,7 +37,7 @@ form-inference-server = "form_model.inference_app:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-form_model = ["resources/cmudict/*"]
+form_model = ["resources/cmudict/*", "static/*", "static/assets/*"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/form_model/review_app.py" = ["E501"]

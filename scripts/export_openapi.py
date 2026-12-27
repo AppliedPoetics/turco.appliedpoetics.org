@@ -28,7 +28,7 @@ def main() -> None:
     schema = app.openapi()
     schema["servers"] = [
         {
-            "url": "https://turco.appliedpoetics.org",
+            "url": "https://turco-applied-poetics-dqzu3.ondigitalocean.app",
             "description": "Production API",
         },
         {

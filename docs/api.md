@@ -9,9 +9,13 @@ available through dedicated endpoints.
 
 The running service provides these documentation routes:
 
-- Swagger UI: [`/docs`](https://turco.appliedpoetics.org/docs)
-- ReDoc: [`/redoc`](https://turco.appliedpoetics.org/redoc)
-- OpenAPI 3.1 JSON: [`/openapi.json`](https://turco.appliedpoetics.org/openapi.json)
+- Swagger UI: [`/docs`](https://turco-applied-poetics-dqzu3.ondigitalocean.app/docs)
+- ReDoc: [`/redoc`](https://turco-applied-poetics-dqzu3.ondigitalocean.app/redoc)
+- OpenAPI 3.1 JSON: [`/openapi.json`](https://turco-applied-poetics-dqzu3.ondigitalocean.app/openapi.json)
+
+These links use the verified App Platform ingress. The configured custom hostname
+`turco.appliedpoetics.org` can replace the default host after its external DNS
+CNAME is created and certificate provisioning completes.
 
 The checked-in [`openapi.json`](openapi.json) is the same schema exported without
 loading model weights. Import it into Swagger Editor, Postman, Insomnia, or an
@@ -36,7 +40,7 @@ or evaluation targets and callers must not include them.
 ## Prediction
 
 ```bash
-curl -X POST https://turco.appliedpoetics.org/v1/predict \
+curl -X POST https://turco-applied-poetics-dqzu3.ondigitalocean.app/v1/predict \
   -H 'Content-Type: application/json' \
   -d '{
     "poem": "The wind moves through the trees",
@@ -69,7 +73,7 @@ rounding. The illustrative values in documentation are not evaluation claims.
 ## Form proposals
 
 ```bash
-curl -X POST https://turco.appliedpoetics.org/v1/propose \
+curl -X POST https://turco-applied-poetics-dqzu3.ondigitalocean.app/v1/propose \
   -H 'Content-Type: application/json' \
   -d '{
     "poems": [{"id": "example", "text": "same line\nsame line"}],

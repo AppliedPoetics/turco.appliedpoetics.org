@@ -44,10 +44,12 @@ two minutes if the model is still downloading or loading.
 
 See `docs/deployment.md` for prediction and proposal request examples.
 
-The primary hostname is `turco.appliedpoetics.org`. If the public DNS zone is
-managed outside DigitalOcean, create a CNAME from `turco` to the app's default
-`ondigitalocean.app` ingress and allow App Platform to complete certificate
-provisioning.
+The current default ingress is
+`https://turco-applied-poetics-dqzu3.ondigitalocean.app`. The configured custom
+hostname is `turco.appliedpoetics.org`. Because the public DNS zone is managed
+outside DigitalOcean, create a CNAME there from `turco` to
+`turco-applied-poetics-dqzu3.ondigitalocean.app` and allow App Platform to
+complete certificate provisioning.
 
 ## GitHub Container Registry
 

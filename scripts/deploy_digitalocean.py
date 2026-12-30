@@ -59,6 +59,18 @@ def resolve_secret_values(spec: dict, existing: dict | None = None) -> None:
             variable["value"] = value
 
 
+def find_existing_app(token: str, spec: dict) -> dict | None:
+    """Find the app and retrieve its complete spec, including encrypted values."""
+    apps = api_request("/apps?per_page=200", token).get("apps", [])
+    summary = next(
+        (app for app in apps if app.get("spec", {}).get("name") == spec["name"]),
+        None,
+    )
+    if summary is None:
+        return None
+    return api_request(f"/apps/{summary['id']}", token)["app"]
+
+
 def wait_for_deployment(
     token: str, app_id: str, deployment_id: str, timeout_seconds: int
 ) -> dict:
@@ -97,11 +109,7 @@ def main() -> None:
     if not token:
         raise RuntimeError("DIGITALOCEAN_API_KEY is required")
     spec = json.loads((ROOT / ".do" / "app.json").read_text())
-    apps = api_request("/apps?per_page=200", token).get("apps", [])
-    existing = next(
-        (app for app in apps if app.get("spec", {}).get("name") == spec["name"]),
-        None,
-    )
+    existing = find_existing_app(token, spec)
     resolve_secret_values(spec, existing)
     if existing:
         result = api_request(

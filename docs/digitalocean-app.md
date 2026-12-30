@@ -45,9 +45,11 @@ wait for App Platform to finish, and deployment requests are serialized by the
 workflow's existing `main` concurrency group.
 
 The job authenticates with the repository's `DIGITALOCEAN_API_KEY` Actions
-secret. It applies the checked-in app spec, reusing the current encrypted model
-Space credentials, then creates a forced deployment. The plaintext Space
-credentials are not needed in GitHub Actions.
+secret. It applies the checked-in app spec, retrieving the complete current app
+record to reuse its encrypted model Space credentials, then creates a forced
+deployment. Optional `DO_TURCO_ACCESS` and `DO_TURCO_SECRET` Actions secrets can
+override those reused values when rotating credentials or if the API redacts
+them.
 
 The app uses a dedicated 4 vCPU / 16 GiB instance and listens on port 8000. The
 health check allows two minutes before its first probe, then retries for another

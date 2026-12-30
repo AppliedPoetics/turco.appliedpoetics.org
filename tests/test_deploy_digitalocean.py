@@ -27,7 +27,9 @@ def app_spec():
 
 def existing_app():
     return {
+        "id": "app",
         "spec": {
+            "name": "app",
             "services": [
                 {
                     "name": "api",
@@ -52,6 +54,25 @@ def test_existing_encrypted_space_credentials_are_reused(monkeypatch):
         "EV1:encrypted-access",
         "EV1:encrypted-secret",
     ]
+
+
+def test_existing_app_lookup_fetches_complete_record(monkeypatch):
+    complete = existing_app()
+    calls = []
+
+    def fake_api_request(path, token, **kwargs):
+        calls.append(path)
+        if path == "/apps?per_page=200":
+            return {"apps": [{"id": "app", "spec": {"name": "app"}}]}
+        assert path == "/apps/app"
+        return {"app": complete}
+
+    monkeypatch.setattr(module, "api_request", fake_api_request)
+
+    result = module.find_existing_app("token", {"name": "app"})
+
+    assert result is complete
+    assert calls == ["/apps?per_page=200", "/apps/app"]
 
 
 def test_plaintext_space_credentials_override_existing_values(monkeypatch):

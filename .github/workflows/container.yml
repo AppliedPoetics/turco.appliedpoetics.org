@@ -76,4 +76,6 @@ jobs:
       - name: Update app spec and deploy current main
         env:
           DIGITALOCEAN_API_KEY: ${{ secrets.DIGITALOCEAN_API_KEY }}
+          DO_TURCO_ACCESS: ${{ secrets.DO_TURCO_ACCESS }}
+          DO_TURCO_SECRET: ${{ secrets.DO_TURCO_SECRET }}
         run: python3 scripts/deploy_digitalocean.py --wait

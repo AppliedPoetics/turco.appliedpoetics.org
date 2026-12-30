@@ -61,6 +61,9 @@ def resolve_secret_values(spec: dict, existing: dict | None = None) -> None:
 
 def find_existing_app(token: str, spec: dict) -> dict | None:
     """Find the app and retrieve its complete spec, including encrypted values."""
+    app_id = os.environ.get("DIGITALOCEAN_APP_ID")
+    if app_id:
+        return api_request(f"/apps/{app_id}", token)["app"]
     apps = api_request("/apps?per_page=200", token).get("apps", [])
     summary = next(
         (app for app in apps if app.get("spec", {}).get("name") == spec["name"]),

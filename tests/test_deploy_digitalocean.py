@@ -56,9 +56,28 @@ def test_existing_encrypted_space_credentials_are_reused(monkeypatch):
     ]
 
 
+def test_existing_app_lookup_prefers_configured_app_id(monkeypatch):
+    complete = existing_app()
+    calls = []
+    monkeypatch.setenv("DIGITALOCEAN_APP_ID", "app")
+
+    def fake_api_request(path, token, **kwargs):
+        calls.append(path)
+        assert path == "/apps/app"
+        return {"app": complete}
+
+    monkeypatch.setattr(module, "api_request", fake_api_request)
+
+    result = module.find_existing_app("token", {"name": "different-name"})
+
+    assert result is complete
+    assert calls == ["/apps/app"]
+
+
 def test_existing_app_lookup_fetches_complete_record(monkeypatch):
     complete = existing_app()
     calls = []
+    monkeypatch.delenv("DIGITALOCEAN_APP_ID", raising=False)
 
     def fake_api_request(path, token, **kwargs):
         calls.append(path)

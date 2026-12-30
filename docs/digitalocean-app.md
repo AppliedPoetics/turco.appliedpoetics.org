@@ -29,11 +29,13 @@ python3 scripts/deploy_digitalocean.py
 The script reads `.do/app.json` and authenticates with `DIGITALOCEAN_API_KEY`.
 It injects plaintext `DO_TURCO_ACCESS` and `DO_TURCO_SECRET` environment values
 when supplied; for an existing app, it otherwise reuses their current encrypted
-values. The app uses DigitalOcean's generic public-Git source integration. Use
-this script when changing the app specification or performing a manual rollout.
-Existing apps are deployed with `force_build: true` so App Platform pulls the
-current commit rather than a cached earlier revision. Add `--wait` to wait for
-the rollout to become active.
+values. Set `DIGITALOCEAN_APP_ID` to update that specific existing app; without
+it, the script looks up an app by the spec name before creating one. The app uses
+DigitalOcean's generic public-Git source integration. Use this script when
+changing the app specification or performing a manual rollout. Existing apps are
+deployed with `force_build: true` so App Platform pulls the current commit rather
+than a cached earlier revision. Add `--wait` to wait for the rollout to become
+active.
 
 ## Continuous deployment
 
@@ -45,9 +47,9 @@ wait for App Platform to finish, and deployment requests are serialized by the
 workflow's existing `main` concurrency group.
 
 The job authenticates with the repository's `DIGITALOCEAN_API_KEY` Actions
-secret. It applies the checked-in app spec, retrieving the complete current app
-record to reuse its encrypted model Space credentials, then creates a forced
-deployment. Optional `DO_TURCO_ACCESS` and `DO_TURCO_SECRET` Actions secrets can
+secret and targets the app identified by the workflow's `DIGITALOCEAN_APP_ID`.
+It applies the checked-in app spec, retrieving the complete current app record
+to reuse its encrypted model Space credentials, then creates a forced deployment. Optional `DO_TURCO_ACCESS` and `DO_TURCO_SECRET` Actions secrets can
 override those reused values when rotating credentials or if the API redacts
 them.
 

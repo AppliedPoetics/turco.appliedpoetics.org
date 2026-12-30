@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
 
@@ -84,6 +85,56 @@ def test_environment_app_uses_manifest_runtime_defaults(tmp_path, monkeypatch):
     assert captured["max_options"] == 12
     assert captured["phonetic"] is False
     assert app.version == "manifest-run"
+
+
+def test_environment_app_supports_flat_tag_bundle_manifest(tmp_path, monkeypatch):
+    run_id = "20261230T140554Z-3a20b9148ba3"
+    (tmp_path / "model.safetensors").write_bytes(b"weights")
+    (tmp_path / "temperature.json").write_text('{"choice": 0.25, "noul": 1.25}')
+    (tmp_path / "model-manifest.json").write_text(
+        json.dumps(
+            {
+                "format": "turco-multi-label-tag-model-1.0.0",
+                "checkpoint": f"/training/checkpoints/m6-form-tags-v2/{run_id}/best_model",
+                "max_length": 1024,
+                "max_options": 16,
+                "threshold_file": "tag-thresholds.json",
+            }
+        )
+    )
+    monkeypatch.setenv("FORM_MODEL_HOME", str(tmp_path))
+    monkeypatch.setenv("FORM_MODEL_DEVICE", "cpu")
+    for name in (
+        "FORM_MODEL_CHECKPOINT",
+        "FORM_MODEL_TEMPERATURE",
+        "FORM_MODEL_MANIFEST",
+        "FORM_MODEL_MAX_LENGTH",
+        "FORM_MODEL_MAX_OPTIONS",
+        "FORM_MODEL_PHONETIC",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    captured = {}
+
+    def fake_from_pretrained(cls, directory, **kwargs):
+        captured["directory"] = Path(directory)
+        captured.update(kwargs)
+        return FakePredictor()
+
+    monkeypatch.setattr(
+        OptionDebertaPredictor,
+        "from_pretrained",
+        classmethod(fake_from_pretrained),
+    )
+
+    app = create_app_from_env()
+
+    assert captured["directory"] == tmp_path
+    assert captured["temperature_path"] == tmp_path / "temperature.json"
+    assert captured["max_length"] == 1024
+    assert captured["max_options"] == 16
+    assert captured["phonetic"] is True
+    assert app.version == run_id
+    assert app.state.manifest["runtime"]["max_length"] == 1024
 
 
 def test_prediction_envelope_uses_question_options_and_omits_targets():

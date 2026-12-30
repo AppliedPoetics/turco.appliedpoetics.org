@@ -37,11 +37,11 @@ def download_model() -> None:
     bucket = os.environ.get("MODEL_BUCKET", "turco-applied-poetics")
     region = os.environ.get("MODEL_REGION", "nyc3")
     archive_key = os.environ.get(
-        "MODEL_ARCHIVE_KEY", "development/dist/form-model-m5-form-tags-v1.tar.gz"
+        "MODEL_ARCHIVE_KEY", "development/dist/form-model-m6-tags-v2.tar.gz"
     )
     expected_sha256 = os.environ.get(
         "MODEL_ARCHIVE_SHA256",
-        "ea1e26080c3dedd7847357d3b8068807d74b88c04c580db1ec5efb792ed7ef71",
+        "983cc759fc8dbce63ff6f9b6a92fb6300886ddb30f8c86f3af6d73773941f3d1",
     )
     endpoint = os.environ.get(
         "MODEL_ENDPOINT", f"https://{region}.digitaloceanspaces.com"

@@ -454,15 +454,24 @@ def create_app(
 
 
 def create_app_from_env() -> FastAPI:
-    checkpoint = Path(os.environ.get("FORM_MODEL_CHECKPOINT", "/opt/form-model/best_model"))
+    model_home = Path(os.environ.get("FORM_MODEL_HOME", "/opt/form-model"))
+    default_checkpoint = model_home / "best_model"
+    if not default_checkpoint.is_dir() and (model_home / "model.safetensors").is_file():
+        default_checkpoint = model_home
+    checkpoint = Path(
+        os.environ.get("FORM_MODEL_CHECKPOINT", str(default_checkpoint))
+    )
+    artifact_home = (
+        model_home if checkpoint == default_checkpoint else checkpoint.parent
+    )
     temperature = Path(
         os.environ.get(
-            "FORM_MODEL_TEMPERATURE", str(checkpoint.parent / "temperature.json")
+            "FORM_MODEL_TEMPERATURE", str(artifact_home / "temperature.json")
         )
     )
     manifest_path = Path(
         os.environ.get(
-            "FORM_MODEL_MANIFEST", str(checkpoint.parent / "model-manifest.json")
+            "FORM_MODEL_MANIFEST", str(artifact_home / "model-manifest.json")
         )
     )
     manifest = (
@@ -470,7 +479,16 @@ def create_app_from_env() -> FastAPI:
         if manifest_path.is_file()
         else {}
     )
-    runtime = manifest.get("runtime", {})
+    runtime = dict(manifest.get("runtime", {}))
+    for key in ("max_length", "max_options", "phonetic"):
+        if key in manifest:
+            runtime.setdefault(key, manifest[key])
+    if runtime:
+        manifest["runtime"] = runtime
+    if "run_id" not in manifest and manifest.get("checkpoint"):
+        source_checkpoint = Path(manifest["checkpoint"])
+        if source_checkpoint.name == "best_model":
+            manifest["run_id"] = source_checkpoint.parent.name
     phonetic_default = "1" if runtime.get("phonetic", True) else "0"
     predictor = OptionDebertaPredictor.from_pretrained(
         checkpoint,

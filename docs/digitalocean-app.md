@@ -1,17 +1,18 @@
 # DigitalOcean App Platform API deployment
 
-This repository deploys the Turco M4/M5 FastAPI service as a single App Platform
-service named `api`. It serves the static model explainer at `/` alongside the
+This repository deploys the Turco M4/M5/M6 FastAPI service as a single App
+Platform service named `api`. It serves the static model explainer at `/` alongside the
 API. There is no separate static-site, worker, or job component.
 
 The runtime image downloads this immutable model bundle from DigitalOcean Spaces
 when a container starts:
 
 - Space: `turco-applied-poetics` (`nyc3`)
-- Model: `m5-form-tags`
-- Object: `development/dist/form-model-m5-form-tags-v1.tar.gz`
-- SHA-256: `ea1e26080c3dedd7847357d3b8068807d74b88c04c580db1ec5efb792ed7ef71`
-- Training run: `20261230T010325Z-3a20b9148ba3`
+- Model: `m6-form-tags-v2`
+- Object: `development/dist/form-model-m6-tags-v2.tar.gz`
+- SHA-256: `983cc759fc8dbce63ff6f9b6a92fb6300886ddb30f8c86f3af6d73773941f3d1`
+- Training run: `20261230T140554Z-3a20b9148ba3`
+- Manifest format: `turco-multi-label-tag-model-1.0.0`
 - Inference envelope: maximum 1,024 tokens and 16 options
 
 The loader verifies the archive checksum before extraction. Model weights and

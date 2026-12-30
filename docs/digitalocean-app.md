@@ -8,9 +8,11 @@ The runtime image downloads this immutable model bundle from DigitalOcean Spaces
 when a container starts:
 
 - Space: `turco-applied-poetics` (`nyc3`)
-- Object: `development/dist/form-model-m4-v1.tar.gz`
-- SHA-256: `949070f7ecfb9835e347f3bbfaa232b2c25f85f515e30d4b4c03acac66355e3a`
-- Training run: `20261227T001807Z-448e9a050397`
+- Model: `m5-form-tags`
+- Object: `development/dist/form-model-m5-form-tags-v1.tar.gz`
+- SHA-256: `ea1e26080c3dedd7847357d3b8068807d74b88c04c580db1ec5efb792ed7ef71`
+- Training run: `20261230T010325Z-3a20b9148ba3`
+- Inference envelope: maximum 1,024 tokens and 16 options
 
 The loader verifies the archive checksum before extraction. Model weights and
 Space credentials are not stored in Git or in the runtime image.
@@ -24,27 +26,28 @@ run with the credentials available in the environment:
 python3 scripts/deploy_digitalocean.py
 ```
 
-The script reads `.do/app.json`, injects `DO_TURCO_ACCESS` and `DO_TURCO_SECRET`
-as encrypted runtime-only App Platform secrets, and authenticates with
-`DIGITALOCEAN_API_KEY`. The app uses DigitalOcean's generic public-Git source
-integration. Use this script when changing the app specification or performing
-a manual rollout. Existing apps are deployed with `force_build: true` so App
-Platform pulls the current commit rather than a cached earlier revision.
+The script reads `.do/app.json` and authenticates with `DIGITALOCEAN_API_KEY`.
+It injects plaintext `DO_TURCO_ACCESS` and `DO_TURCO_SECRET` environment values
+when supplied; for an existing app, it otherwise reuses their current encrypted
+values. The app uses DigitalOcean's generic public-Git source integration. Use
+this script when changing the app specification or performing a manual rollout.
+Existing apps are deployed with `force_build: true` so App Platform pulls the
+current commit rather than a cached earlier revision. Add `--wait` to wait for
+the rollout to become active.
 
 ## Continuous deployment
 
 Every push to `main` runs `.github/workflows/container.yml`. After the API image
 is built and published successfully, the workflow's `deploy` job runs
-`doctl apps create-deployment "$DIGITALOCEAN_APP_ID" --force-rebuild --wait`. A
-manual `workflow_dispatch` run follows the same publish-then-deploy path. The
-`--wait` flag makes the job wait for App Platform to finish, and deployment
-requests are serialized by the workflow's existing `main` concurrency group.
+`python3 scripts/deploy_digitalocean.py --wait`. A manual `workflow_dispatch`
+run follows the same publish-then-deploy path. The `--wait` flag makes the job
+wait for App Platform to finish, and deployment requests are serialized by the
+workflow's existing `main` concurrency group.
 
 The job authenticates with the repository's `DIGITALOCEAN_API_KEY` Actions
-secret. The app ID is stored in the workflow's `DIGITALOCEAN_APP_ID` environment
-variable. This job only creates a deployment; it does not rewrite the app spec,
-so the model Space credentials remain encrypted App Platform runtime secrets
-and are not needed in GitHub Actions.
+secret. It applies the checked-in app spec, reusing the current encrypted model
+Space credentials, then creates a forced deployment. The plaintext Space
+credentials are not needed in GitHub Actions.
 
 The app uses a dedicated 4 vCPU / 16 GiB instance and listens on port 8000. The
 health check allows two minutes before its first probe, then retries for another

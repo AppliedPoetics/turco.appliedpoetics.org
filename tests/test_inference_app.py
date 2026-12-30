@@ -1,10 +1,12 @@
+import json
 from types import SimpleNamespace
 from typing import ClassVar
 
 from fastapi.testclient import TestClient
 
 from form_model.analyzer import FormAnalyzer
-from form_model.inference_app import create_app
+from form_model.inference_app import create_app, create_app_from_env
+from form_model.m3_predict import OptionDebertaPredictor
 
 
 class FakePredictor:
@@ -38,6 +40,50 @@ def test_health_and_version():
     assert health.json()["run_id"] == "test-run"
     assert health.json()["device"] == "cpu"
     assert app.get("/version").json() == {"run_id": "test-run"}
+
+
+def test_environment_app_uses_manifest_runtime_defaults(tmp_path, monkeypatch):
+    checkpoint = tmp_path / "best_model"
+    checkpoint.mkdir()
+    (tmp_path / "temperature.json").write_text('{"noul": 1.2}')
+    (tmp_path / "model-manifest.json").write_text(
+        json.dumps(
+            {
+                "run_id": "manifest-run",
+                "runtime": {
+                    "max_length": 1024,
+                    "max_options": 12,
+                    "phonetic": False,
+                },
+            }
+        )
+    )
+    monkeypatch.setenv("FORM_MODEL_CHECKPOINT", str(checkpoint))
+    monkeypatch.setenv("FORM_MODEL_DEVICE", "cpu")
+    for name in (
+        "FORM_MODEL_MAX_LENGTH",
+        "FORM_MODEL_MAX_OPTIONS",
+        "FORM_MODEL_PHONETIC",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    captured = {}
+
+    def fake_from_pretrained(cls, directory, **kwargs):
+        captured.update(kwargs)
+        return FakePredictor()
+
+    monkeypatch.setattr(
+        OptionDebertaPredictor,
+        "from_pretrained",
+        classmethod(fake_from_pretrained),
+    )
+
+    app = create_app_from_env()
+
+    assert captured["max_length"] == 1024
+    assert captured["max_options"] == 12
+    assert captured["phonetic"] is False
+    assert app.version == "manifest-run"
 
 
 def test_prediction_envelope_uses_question_options_and_omits_targets():

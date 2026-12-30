@@ -70,10 +70,10 @@ jobs:
       name: production
       url: https://turco.appliedpoetics.org
     steps:
-      - name: Install doctl
-        uses: digitalocean/action-doctl@v2
-        with:
-          token: ${{ secrets.DIGITALOCEAN_API_KEY }}
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-      - name: Deploy current main to App Platform
-        run: doctl apps create-deployment "$DIGITALOCEAN_APP_ID" --force-rebuild --wait
+      - name: Update app spec and deploy current main
+        env:
+          DIGITALOCEAN_API_KEY: ${{ secrets.DIGITALOCEAN_API_KEY }}
+        run: python3 scripts/deploy_digitalocean.py --wait

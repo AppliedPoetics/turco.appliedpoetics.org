@@ -37,11 +37,11 @@ def download_model() -> None:
     bucket = os.environ.get("MODEL_BUCKET", "turco-applied-poetics")
     region = os.environ.get("MODEL_REGION", "nyc3")
     archive_key = os.environ.get(
-        "MODEL_ARCHIVE_KEY", "development/dist/form-model-m4-v1.tar.gz"
+        "MODEL_ARCHIVE_KEY", "development/dist/form-model-m5-form-tags-v1.tar.gz"
     )
     expected_sha256 = os.environ.get(
         "MODEL_ARCHIVE_SHA256",
-        "949070f7ecfb9835e347f3bbfaa232b2c25f85f515e30d4b4c03acac66355e3a",
+        "ea1e26080c3dedd7847357d3b8068807d74b88c04c580db1ec5efb792ed7ef71",
     )
     endpoint = os.environ.get(
         "MODEL_ENDPOINT", f"https://{region}.digitaloceanspaces.com"
@@ -79,7 +79,8 @@ def download_model() -> None:
 
         with tarfile.open(archive, "r:gz") as bundle:
             bundle.extractall(staging, filter="data")
-        extracted = staging / "form-model-m4-v1"
+        bundle_name = Path(archive_key).name.removesuffix(".tar.gz")
+        extracted = staging / bundle_name
         if not (extracted / "model-manifest.json").is_file():
             raise RuntimeError("Model archive does not contain the expected bundle")
         os.replace(extracted, model_home)

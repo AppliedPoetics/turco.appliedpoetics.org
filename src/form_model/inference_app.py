@@ -470,14 +470,21 @@ def create_app_from_env() -> FastAPI:
         if manifest_path.is_file()
         else {}
     )
+    runtime = manifest.get("runtime", {})
+    phonetic_default = "1" if runtime.get("phonetic", True) else "0"
     predictor = OptionDebertaPredictor.from_pretrained(
         checkpoint,
         temperature_path=temperature,
         device=os.environ.get("FORM_MODEL_DEVICE", "auto"),
-        max_length=int(os.environ.get("FORM_MODEL_MAX_LENGTH", "384")),
-        max_options=int(os.environ.get("FORM_MODEL_MAX_OPTIONS", "16")),
+        max_length=int(
+            os.environ.get("FORM_MODEL_MAX_LENGTH", runtime.get("max_length", 384))
+        ),
+        max_options=int(
+            os.environ.get("FORM_MODEL_MAX_OPTIONS", runtime.get("max_options", 16))
+        ),
         batch_size=int(os.environ.get("FORM_MODEL_BATCH_SIZE", "16")),
-        phonetic=os.environ.get("FORM_MODEL_PHONETIC", "1") not in {"0", "false", "no"},
+        phonetic=os.environ.get("FORM_MODEL_PHONETIC", phonetic_default)
+        not in {"0", "false", "no"},
     )
     from form_model.analyzer import FormAnalyzer
     from form_model.m5_service import M5ProposalService

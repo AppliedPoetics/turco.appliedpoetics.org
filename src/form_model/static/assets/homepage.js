@@ -76,6 +76,18 @@ Petals on a wet, black bough.`,
     { id: "irregular", text: "No single dominant pattern", criteria: "No single foot type accounts for the line best." },
   ];
 
+  const RHYME_SCHEME_OPTIONS = choiceOptions(["ABAB", "ABBA", "ABCB", "AABB", "Irregular"]);
+
+  const FORM_OPTIONS = choiceOptions([
+    "Sonnet",
+    "Villanelle",
+    "Pantoum",
+    "Sestina",
+    "Haiku",
+    "Free verse",
+    "Other or irregular",
+  ]);
+
   const OPEN_COUNT_PATTERNS = [
     /^How many syllables does line ([1-9]\d*) contain\?$/i,
     /^How many syllables are in line ([1-9]\d*)\?$/i,
@@ -130,6 +142,12 @@ Petals on a wet, black bough.`,
     if (/^(?:Which|What) stress pattern .*\?$/i.test(question)) {
       return { key, type: "choice", text: question, options: STRESS_OPTIONS };
     }
+    if (/\brhyme (?:scheme|pattern)\b/i.test(question)) {
+      return { key, type: "choice", text: question, options: RHYME_SCHEME_OPTIONS };
+    }
+    if (/^(?:Which|What)\b.*\b(?:form|kind|type)\b.*\?$/i.test(question)) {
+      return { key, type: "choice", text: question, options: FORM_OPTIONS };
+    }
     return { key, type: "noul", text: question, options: TRUE_FALSE_OPTIONS };
   }
 
@@ -142,24 +160,12 @@ Petals on a wet, black bough.`,
   const form = document.querySelector("#question-form");
   const questionInput = document.querySelector("#question-input");
   const askButton = document.querySelector("#ask-button");
-  const starterButtons = document.querySelectorAll("[data-question]");
-  const compareButton = document.querySelector("#compare-button");
-  const choiceBuilder = document.querySelector("#choice-builder");
-  const choiceList = document.querySelector("#choice-list");
-  const finishChoices = document.querySelector("#finish-choices");
-  const cancelChoices = document.querySelector("#cancel-choices");
-  const questionLabel = document.querySelector("#question-label");
-  const formHint = document.querySelector("#form-hint");
 
   if (!form || !chatLog || !poemText) return;
 
   let currentIndex = -1;
   let activeController = null;
   let pending = false;
-  let comparisonMode = "ask";
-  let comparisonQuestion = "";
-  let comparisonLabels = [];
-  let comparisonQuestionShown = false;
 
   function addMessage(kind, text) {
     const message = document.createElement("div");
@@ -206,136 +212,17 @@ Petals on a wet, black bough.`,
     chatLog.scrollTop = chatLog.scrollHeight;
   }
 
-  function actionLabel() {
-    if (comparisonMode === "question") return "Continue";
-    if (comparisonMode === "choices") return "Add";
-    return "Ask";
-  }
-
-  function updateComparisonUI() {
-    const content = {
-      ask: {
-        label: "Your structural question",
-        placeholder: "How many syllables are in line 1?",
-        hint: "Ask a question, or use Compare answers for guided alternatives. Enter to send · Shift + Enter for a new line.",
-      },
-      question: {
-        label: "Your comparison question",
-        placeholder: "Which rhyme scheme fits stanza 1?",
-        hint: "Ask what you want to compare. Turco will ask for the alternatives next.",
-      },
-      choices: {
-        label: "Add an answer choice",
-        placeholder: "For example, ABAB",
-        hint: "Add at least two alternatives, one at a time, then choose Compare these answers.",
-      },
-    }[comparisonMode];
-    questionLabel.textContent = content.label;
-    questionInput.placeholder = content.placeholder;
-    formHint.textContent = content.hint;
-    choiceBuilder.hidden = comparisonMode !== "choices";
-    askButton.textContent = pending ? "Reading…" : actionLabel();
-    finishChoices.disabled = pending || comparisonLabels.length < 2;
-    compareButton.disabled = pending;
-  }
-
-  function renderComparisonChoices() {
-    choiceList.replaceChildren();
-    comparisonLabels.forEach((label, index) => {
-      const chip = document.createElement("span");
-      chip.className = "turco-live__choice-chip";
-      chip.append(document.createTextNode(label));
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.setAttribute("aria-label", `Remove ${label}`);
-      remove.textContent = "×";
-      remove.addEventListener("click", () => {
-        comparisonLabels.splice(index, 1);
-        renderComparisonChoices();
-      });
-      chip.append(remove);
-      choiceList.append(chip);
-    });
-    updateComparisonUI();
-  }
-
-  function resetComparison() {
-    comparisonMode = "ask";
-    comparisonQuestion = "";
-    comparisonLabels = [];
-    comparisonQuestionShown = false;
-    choiceList.replaceChildren();
-    updateComparisonUI();
-  }
-
-  function beginComparisonQuestion() {
-    if (pending) return;
-    resetComparison();
-    comparisonMode = "question";
-    questionInput.value = "";
-    updateComparisonUI();
-    addMessage("assistant", "What would you like to compare? Ask your question, and I’ll collect the possible answers one at a time.");
-    questionInput.focus();
-  }
-
-  function beginChoiceCollection(question, showQuestion) {
-    comparisonQuestion = question;
-    comparisonLabels = [];
-    comparisonQuestionShown = showQuestion;
-    comparisonMode = "choices";
-    questionInput.value = "";
-    renderComparisonChoices();
-    if (showQuestion) addMessage("user", question);
-    addMessage("assistant", "What answers should I choose between? Add at least two alternatives, one at a time, then choose Compare these answers.");
-    questionInput.focus();
-  }
-
-  function addComparisonChoice(label) {
-    const duplicate = comparisonLabels.some((item) => item.toLowerCase() === label.toLowerCase());
-    if (duplicate || comparisonLabels.length >= 16) {
-      questionInput.setCustomValidity(duplicate ? "That alternative is already listed." : "You can compare up to 16 alternatives.");
-      questionInput.reportValidity();
-      return;
-    }
-    comparisonLabels.push(label);
-    questionInput.value = "";
-    renderComparisonChoices();
-    questionInput.focus();
-  }
-
-  function finishComparison() {
-    if (pending || comparisonLabels.length < 2) return;
-    const question = comparisonQuestion;
-    const requestQuestion = {
-      key: `homepage_${Date.now()}`,
-      type: "choice",
-      text: question,
-      options: choiceOptions(comparisonLabels),
-    };
-    const showQuestion = !comparisonQuestionShown;
-    resetComparison();
-    askQuestion(question, requestQuestion, showQuestion);
-  }
-
-  function cancelComparison() {
-    const question = comparisonQuestion;
-    resetComparison();
-    questionInput.value = question;
-    addMessage("assistant", "Comparison canceled. You can edit the question or start a different reading.");
-    questionInput.focus();
-  }
-
   function setPending(value) {
     pending = value;
     askButton.disabled = value;
-    updateComparisonUI();
+    askButton.setAttribute("aria-label", value ? "Reading the poem" : "Send question");
   }
 
   function resetConversation() {
     chatLog.replaceChildren();
     addMessage(
       "assistant",
-      `You’re reading “${poems[currentIndex].title}.” Ask a structural question, or choose Compare answers and I’ll guide you through the alternatives.`,
+      `You’re reading “${poems[currentIndex].title}.” Ask about its structure and I’ll choose the answer format automatically.`,
     );
   }
 
@@ -354,7 +241,6 @@ Petals on a wet, black bough.`,
     poemRights.textContent = poem.publicDomain;
     poemText.textContent = poem.text;
     questionInput.value = "";
-    resetComparison();
     resetConversation();
   }
 
@@ -407,18 +293,15 @@ Petals on a wet, black bough.`,
     const value = questionInput.value.trim();
     if (!value || pending) return;
 
-    if (comparisonMode === "question") {
-      beginChoiceCollection(value, false);
-      return;
-    }
-    if (comparisonMode === "choices") {
-      addComparisonChoice(value);
-      return;
-    }
-
     const requestQuestion = buildQuestion(value);
     if (requestQuestion.type === "noul" && /^(?:which|what|how)\b/i.test(value)) {
-      beginChoiceCollection(value, true);
+      addMessage("user", value);
+      addMessage(
+        "assistant",
+        "I can answer that as a comparison. Include the possible answers in your message—for example, [ABAB, ABBA, ABCB]—and I’ll rank them directly.",
+      );
+      questionInput.value = "";
+      questionInput.focus();
       return;
     }
     askQuestion(value, requestQuestion);
@@ -431,18 +314,7 @@ Petals on a wet, black bough.`,
     }
   });
 
-  starterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      resetComparison();
-      questionInput.value = button.dataset.question || "";
-      questionInput.focus();
-    });
-  });
-
   questionInput.addEventListener("input", () => questionInput.setCustomValidity(""));
-  compareButton.addEventListener("click", beginComparisonQuestion);
-  finishChoices.addEventListener("click", finishComparison);
-  cancelChoices.addEventListener("click", cancelComparison);
   newPoemButton.addEventListener("click", choosePoem);
   choosePoem();
 })();

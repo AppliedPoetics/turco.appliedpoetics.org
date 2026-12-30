@@ -71,8 +71,7 @@
   white-space: pre-wrap;
 }
 
-.turco-live__new,
-.turco-live__starter {
+.turco-live__new {
   border: 1px solid var(--turco-dark-line);
   background: transparent;
   color: #bfd0cc;
@@ -93,8 +92,7 @@
   text-transform: uppercase;
 }
 
-.turco-live__new:hover,
-.turco-live__starter:hover {
+.turco-live__new:hover {
   color: var(--ap-yellow);
   border-color: var(--ap-yellow);
 }
@@ -123,12 +121,15 @@
 
 .turco-chat-message--assistant {
   align-self: flex-start;
-  background: #12332f;
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
 }
 
 .turco-chat-message--user {
   align-self: flex-end;
   border-color: #39766b;
+  border-radius: 1.25rem;
   background: #18584e;
 }
 
@@ -150,46 +151,47 @@
   font: 400 0.6875rem/1.55 var(--font-mono);
 }
 
-.turco-live__starters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.turco-live__starter {
-  padding: 0.375rem 0.625rem;
-  border-radius: var(--r-pill);
-  font-size: 0.6875rem;
-}
-
 .turco-live__form {
   display: grid;
   gap: 0.625rem;
 }
 
-.turco-live__form label {
-  color: #a5bdb7;
-  font: 400 0.6875rem/1.5 var(--font-mono);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+.turco-live__composer {
+  margin-top: auto;
+}
+
+.turco-live__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .turco-live__input-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 0.625rem;
+  align-items: end;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  border: 1px solid #52756d;
+  border-radius: 1.25rem;
+  background: #0b302b;
 }
 
 .turco-live__input {
-  min-height: 3.25rem;
-  padding: 0.75rem 0.875rem;
+  width: 100%;
+  min-height: 2.75rem;
+  max-height: 10rem;
+  padding: 0.625rem 0.25rem;
   resize: vertical;
-  border: 1px solid #52756d;
-  border-radius: var(--r-sm);
+  border: 0;
   outline: none;
-  background: #0b302b;
+  background: transparent;
   color: #f6fbfa;
   font: 400 0.9375rem/1.45 var(--font-serif);
 }
@@ -198,24 +200,31 @@
   color: #91aaa4;
 }
 
-.turco-live__input:focus,
+.turco-live__composer:focus-within {
+  outline: 2px solid var(--ap-yellow);
+  outline-offset: 3px;
+  border-radius: 1.25rem;
+}
+
 .turco-live__ask:focus,
-.turco-live__new:focus,
-.turco-live__starter:focus {
+.turco-live__new:focus {
   outline: 2px solid var(--ap-yellow);
   outline-offset: 3px;
 }
 
 .turco-live__ask {
-  min-width: 4.5rem;
-  padding: 0.75rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
   border: 0;
-  border-radius: var(--r-sm);
+  border-radius: 50%;
   background: var(--ap-yellow);
   color: var(--ap-ink);
   cursor: pointer;
-  font: 700 0.75rem/1.4 var(--font-mono);
-  text-transform: uppercase;
+  font: 700 1.25rem/1 var(--font-sans);
 }
 
 .turco-live__ask:hover {
@@ -229,115 +238,9 @@
 
 .turco-live__hint {
   margin: 0;
+  padding-inline: 0.25rem;
   color: #91aaa4;
   font: 400 0.75rem/1.55 var(--font-sans);
-}
-
-.turco-live__choice-builder {
-  margin-bottom: 1rem;
-  padding: 0.75rem;
-  border: 1px solid var(--turco-dark-line);
-  border-radius: var(--r-md);
-  background: #0b302b;
-}
-
-.turco-live__choice-builder[hidden] {
-  display: none;
-}
-
-.turco-live__choice-label {
-  display: block;
-  color: #a5bdb7;
-  font: 400 0.6875rem/1.5 var(--font-mono);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.turco-live__choice-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.625rem;
-}
-
-.turco-live__choice-list:empty::before {
-  content: "No alternatives added yet";
-  color: #91aaa4;
-  font: 400 0.75rem/1.5 var(--font-sans);
-}
-
-.turco-live__choice-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  max-width: 100%;
-  padding: 0.25rem 0.375rem 0.25rem 0.625rem;
-  border: 1px solid #39766b;
-  border-radius: var(--r-pill);
-  color: #e8f0ee;
-  font: 400 0.75rem/1.4 var(--font-sans);
-  overflow-wrap: anywhere;
-}
-
-.turco-live__choice-chip button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #bfd0cc;
-  cursor: pointer;
-  font: 400 1rem/1 var(--font-sans);
-}
-
-.turco-live__choice-chip button:hover {
-  background: #2a4540;
-  color: var(--ap-yellow);
-}
-
-.turco-live__choice-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-
-.turco-live__choice-finish,
-.turco-live__choice-cancel {
-  min-height: 2.25rem;
-  padding: 0.375rem 0.625rem;
-  border-radius: var(--r-sm);
-  cursor: pointer;
-  font: 700 0.6875rem/1.4 var(--font-mono);
-}
-
-.turco-live__choice-finish {
-  border: 0;
-  background: var(--ap-yellow);
-  color: var(--ap-ink);
-}
-
-.turco-live__choice-finish:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.turco-live__choice-cancel {
-  border: 1px solid var(--turco-dark-line);
-  background: transparent;
-  color: #bfd0cc;
-}
-
-.turco-live__choice-finish:focus,
-.turco-live__choice-cancel:focus,
-.turco-live__choice-chip button:focus {
-  outline: 2px solid var(--ap-yellow);
-  outline-offset: 2px;
 }
 
 .turco-live__guide {
@@ -396,19 +299,8 @@
   }
 }
 
-@media (width <= 30rem) {
-  .turco-live__input-row {
-    grid-template-columns: 1fr;
-  }
-
-  .turco-live__ask {
-    min-height: 2.75rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .turco-live__new,
-  .turco-live__starter {
+  .turco-live__new {
     transition: none;
   }
 }

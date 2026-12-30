@@ -282,8 +282,11 @@ def test_explainer_is_served_at_root_with_local_assets():
     assert "shape." in response.text
     assert 'id="live-reading"' in response.text
     assert 'id="question-form"' in response.text
-    assert 'id="compare-button"' in response.text
-    assert 'id="choice-builder"' in response.text
+    assert 'class="turco-live__form turco-live__composer"' in response.text
+    assert 'aria-label="Send question"' in response.text
+    assert 'id="compare-button"' not in response.text
+    assert 'id="choice-builder"' not in response.text
+    assert "data-question" not in response.text
     assert 'class="turco-live__guide"' in response.text
     assert 'src="assets/applied-poetics-logo.png"' in response.text
     assert 'src="assets/homepage.js"' in response.text
@@ -300,11 +303,18 @@ def test_explainer_is_served_at_root_with_local_assets():
     assert script.status_code == 200
     assert 'fetch("/v1/predict"' in script.text
     assert "OPEN_COUNT_PATTERNS" in script.text
+    assert "RHYME_SCHEME_OPTIONS" in script.text
+    assert "FORM_OPTIONS" in script.text
     assert "bracketedChoice" in script.text
+    assert "comparisonMode" not in script.text
+    assert "choiceBuilder" not in script.text
+    assert "starterButtons" not in script.text
     assert "Math.random" in script.text
     assert "The Red Wheelbarrow" in script.text
     stylesheet = app.get("/assets/homepage.css")
     assert stylesheet.status_code == 200
+    assert ".turco-live__composer" in stylesheet.text
+    assert ".turco-live__choice-builder" not in stylesheet.text
     assert (
         ".turco-principles,\n.turco-principles__statement h2,\n"
         ".turco-principles__rules p {\n  color: var(--ap-ink);\n}"

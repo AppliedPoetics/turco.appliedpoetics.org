@@ -93,6 +93,12 @@ class PredictRequest(BaseModel):
     questions: list[QuestionPayload] = Field(min_length=1, max_length=128)
 
 
+class TagRequest(BaseModel):
+    poem: str = Field(min_length=1)
+    request: str | None = None
+    tags: list[str] | None = Field(default=None, min_length=1, max_length=135)
+
+
 class PredictionPayload(BaseModel):
     question_key: str
     question_type: Literal["noul", "choice", "score"]
@@ -107,7 +113,7 @@ class PredictResponse(BaseModel):
         json_schema_extra={
             "examples": [
                 {
-                    "run_id": "20261227T001807Z-448e9a050397",
+                    "run_id": "20261230T140554Z-3a20b9148ba3",
                     "predictions": [
                         {
                             "question_key": "line_1_syllables",
@@ -130,6 +136,7 @@ class HealthResponse(BaseModel):
     run_id: str
     device: str
     temperatures: dict[str, float]
+    routes: dict[str, Any] | None = None
 
 
 PREDICT_REQUEST_EXAMPLE = {
@@ -184,6 +191,8 @@ def create_app(
     manifest: dict[str, Any] | None = None,
     proposal_service: Any | None = None,
     analyzer: Any | None = None,
+    tag_engine: Any | None = None,
+    tag_manifest: dict[str, Any] | None = None,
 ) -> FastAPI:
     manifest = manifest or {}
     app = FastAPI(
@@ -232,6 +241,8 @@ def create_app(
     app.state.manifest = manifest
     app.state.proposal_service = proposal_service
     app.state.analyzer = analyzer
+    app.state.tag_engine = tag_engine
+    app.state.tag_manifest = tag_manifest or {}
 
     static_directory = Path(__file__).resolve().parent / "static"
     app.mount(
@@ -252,11 +263,23 @@ def create_app(
         response_description="The model is loaded and ready to answer requests.",
     )
     def health() -> dict[str, Any]:
+        routes = {
+            "structural": {
+                "run_id": manifest.get("run_id", "unknown"),
+                "device": str(predictor.device),
+            }
+        }
+        if tag_engine is not None:
+            routes["tags"] = {
+                "run_id": app.state.tag_manifest.get("run_id", "unknown"),
+                "device": str(tag_engine.predictor.device),
+            }
         return {
             "status": "ok",
             "run_id": manifest.get("run_id", "unknown"),
             "device": str(predictor.device),
             "temperatures": predictor.temperatures,
+            "routes": routes,
         }
 
     @app.get(
@@ -269,7 +292,15 @@ def create_app(
         ),
     )
     def version() -> dict[str, Any]:
-        return manifest
+        if tag_engine is None:
+            return manifest
+        return {
+            **manifest,
+            "routes": {
+                "structural": manifest,
+                "tags": app.state.tag_manifest,
+            },
+        }
 
     @app.post(
         "/v1/propose",
@@ -308,6 +339,36 @@ def create_app(
             )
         except ValueError as error:
             raise HTTPException(400, str(error)) from error
+
+    @app.post(
+        "/v1/tags",
+        tags=["Inference"],
+        summary="Classify a poem with canonical source-form tags",
+        response_description=(
+            "Accepted source tags with raw probabilities, calibrated thresholds, "
+            "and deterministic structural vetoes."
+        ),
+        responses={
+            400: {"description": "Unknown source tag or invalid inference input."},
+            503: {"description": "The form-tag model is unavailable."},
+        },
+    )
+    def classify_tags(request: TagRequest) -> dict[str, Any]:
+        if tag_engine is None:
+            raise HTTPException(503, "Form-tag model is unavailable")
+        try:
+            result = tag_engine.classify(
+                request.poem,
+                request=request.request,
+                tags=request.tags,
+            )
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from error
+        return {
+            "run_id": app.state.tag_manifest.get("run_id", "unknown"),
+            "route": "m7-form-tags-v3",
+            **result,
+        }
 
     @app.post(
         "/v1/predict",
@@ -453,25 +514,22 @@ def create_app(
     return app
 
 
-def create_app_from_env() -> FastAPI:
-    model_home = Path(os.environ.get("FORM_MODEL_HOME", "/opt/form-model"))
+def _model_configuration(
+    model_home: Path, prefix: str
+) -> tuple[Path, Path, dict[str, Any]]:
     default_checkpoint = model_home / "best_model"
     if not default_checkpoint.is_dir() and (model_home / "model.safetensors").is_file():
         default_checkpoint = model_home
     checkpoint = Path(
-        os.environ.get("FORM_MODEL_CHECKPOINT", str(default_checkpoint))
+        os.environ.get(f"{prefix}_CHECKPOINT", str(default_checkpoint))
     )
-    artifact_home = (
-        model_home if checkpoint == default_checkpoint else checkpoint.parent
-    )
+    artifact_home = model_home if checkpoint == default_checkpoint else checkpoint.parent
     temperature = Path(
-        os.environ.get(
-            "FORM_MODEL_TEMPERATURE", str(artifact_home / "temperature.json")
-        )
+        os.environ.get(f"{prefix}_TEMPERATURE", str(artifact_home / "temperature.json"))
     )
     manifest_path = Path(
         os.environ.get(
-            "FORM_MODEL_MANIFEST", str(artifact_home / "model-manifest.json")
+            f"{prefix}_MANIFEST", str(artifact_home / "model-manifest.json")
         )
     )
     manifest = (
@@ -489,27 +547,76 @@ def create_app_from_env() -> FastAPI:
         source_checkpoint = Path(manifest["checkpoint"])
         if source_checkpoint.name == "best_model":
             manifest["run_id"] = source_checkpoint.parent.name
+    return checkpoint, temperature, manifest
+
+
+def _load_predictor(
+    checkpoint: Path,
+    temperature: Path,
+    manifest: dict[str, Any],
+    prefix: str,
+) -> Any:
+    runtime = manifest.get("runtime", {})
     phonetic_default = "1" if runtime.get("phonetic", True) else "0"
-    predictor = OptionDebertaPredictor.from_pretrained(
+    return OptionDebertaPredictor.from_pretrained(
         checkpoint,
         temperature_path=temperature,
-        device=os.environ.get("FORM_MODEL_DEVICE", "auto"),
+        device=os.environ.get(
+            f"{prefix}_DEVICE", os.environ.get("FORM_MODEL_DEVICE", "auto")
+        ),
         max_length=int(
-            os.environ.get("FORM_MODEL_MAX_LENGTH", runtime.get("max_length", 384))
+            os.environ.get(f"{prefix}_MAX_LENGTH", runtime.get("max_length", 384))
         ),
         max_options=int(
-            os.environ.get("FORM_MODEL_MAX_OPTIONS", runtime.get("max_options", 16))
+            os.environ.get(f"{prefix}_MAX_OPTIONS", runtime.get("max_options", 16))
         ),
-        batch_size=int(os.environ.get("FORM_MODEL_BATCH_SIZE", "16")),
-        phonetic=os.environ.get("FORM_MODEL_PHONETIC", phonetic_default)
+        batch_size=int(
+            os.environ.get(
+                f"{prefix}_BATCH_SIZE", os.environ.get("FORM_MODEL_BATCH_SIZE", "16")
+            )
+        ),
+        phonetic=os.environ.get(
+            f"{prefix}_PHONETIC",
+            os.environ.get("FORM_MODEL_PHONETIC", phonetic_default),
+        )
         not in {"0", "false", "no"},
     )
+
+
+def create_app_from_env() -> FastAPI:
+    model_home = Path(os.environ.get("FORM_MODEL_HOME", "/opt/form-model"))
+    checkpoint, temperature, manifest = _model_configuration(model_home, "FORM_MODEL")
+    predictor = _load_predictor(checkpoint, temperature, manifest, "FORM_MODEL")
+
+    tag_home = Path(os.environ.get("FORM_TAG_MODEL_HOME", "/opt/form-tag-model"))
+    tag_engine = None
+    tag_manifest = None
+    if "FORM_TAG_MODEL_HOME" in os.environ or (
+        tag_home / "model-manifest.json"
+    ).is_file():
+        from form_model.tag_inference import TagInferenceEngine
+
+        tag_checkpoint, tag_temperature, tag_manifest = _model_configuration(
+            tag_home, "FORM_TAG_MODEL"
+        )
+        tag_predictor = _load_predictor(
+            tag_checkpoint, tag_temperature, tag_manifest, "FORM_TAG_MODEL"
+        )
+        tag_engine = TagInferenceEngine(tag_home, predictor=tag_predictor)
+
     from form_model.analyzer import FormAnalyzer
     from form_model.m5_service import M5ProposalService
 
     analyzer = FormAnalyzer()
     proposal_service = M5ProposalService(predictor, analyzer)
-    return create_app(predictor, manifest, proposal_service, analyzer=analyzer)
+    return create_app(
+        predictor,
+        manifest,
+        proposal_service,
+        analyzer=analyzer,
+        tag_engine=tag_engine,
+        tag_manifest=tag_manifest,
+    )
 
 
 def main() -> None:

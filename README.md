@@ -51,7 +51,8 @@ For an approachable introduction independent of the API specification, open the
 standalone source is `src/form_model/static/index.html`; it uses the Applied
 Poetics editorial style and includes an interactive reader with locally bundled
 public-domain poems. When a visitor asks a structural question, its JavaScript
-calls the same-origin `/v1/predict` endpoint; no poem text is sent before then.
+calls the same-origin `/v1/predict` endpoint; form identification uses the
+canonical M7 `/v1/tags` route. No poem text is sent before then.
 
 ## API documentation
 

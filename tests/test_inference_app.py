@@ -34,6 +34,28 @@ def client():
     return TestClient(create_app(FakePredictor(), {"run_id": "test-run"}))
 
 
+class FakeTagEngine:
+    predictor = SimpleNamespace(device="cpu")
+
+    def __init__(self):
+        self.calls = []
+
+    def classify(self, poem, *, request=None, tags=None):
+        self.calls.append((poem, request, tags))
+        return {
+            "accepted": ["sonnet"],
+            "predictions": [
+                {
+                    "tag": "sonnet",
+                    "probability": 0.9,
+                    "threshold": 0.5,
+                    "accepted": True,
+                    "veto": None,
+                }
+            ],
+        }
+
+
 def test_health_and_version():
     app = client()
     health = app.get("/health")
@@ -41,6 +63,47 @@ def test_health_and_version():
     assert health.json()["run_id"] == "test-run"
     assert health.json()["device"] == "cpu"
     assert app.get("/version").json() == {"run_id": "test-run"}
+
+
+def test_two_route_health_version_and_tag_prediction():
+    tag_engine = FakeTagEngine()
+    app = TestClient(
+        create_app(
+            FakePredictor(),
+            {"run_id": "structural-run"},
+            tag_engine=tag_engine,
+            tag_manifest={"run_id": "tag-run"},
+        )
+    )
+
+    health = app.get("/health").json()
+    assert health["run_id"] == "structural-run"
+    assert health["routes"] == {
+        "structural": {"run_id": "structural-run", "device": "cpu"},
+        "tags": {"run_id": "tag-run", "device": "cpu"},
+    }
+    version = app.get("/version").json()
+    assert version["routes"]["structural"] == {"run_id": "structural-run"}
+    assert version["routes"]["tags"] == {"run_id": "tag-run"}
+
+    response = app.post(
+        "/v1/tags",
+        json={
+            "poem": "A fourteen-line poem",
+            "request": "Is this a sonnet?",
+            "tags": ["sonnet"],
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["run_id"] == "tag-run"
+    assert response.json()["route"] == "m7-form-tags-v3"
+    assert response.json()["accepted"] == ["sonnet"]
+    assert tag_engine.calls == [("A fourteen-line poem", "Is this a sonnet?", ["sonnet"])]
+
+
+def test_tag_prediction_reports_unavailable_model():
+    response = client().post("/v1/tags", json={"poem": "A poem"})
+    assert response.status_code == 503
 
 
 def test_environment_app_uses_manifest_runtime_defaults(tmp_path, monkeypatch):
@@ -135,6 +198,56 @@ def test_environment_app_supports_flat_tag_bundle_manifest(tmp_path, monkeypatch
     assert captured["phonetic"] is True
     assert app.version == run_id
     assert app.state.manifest["runtime"]["max_length"] == 1024
+
+
+def test_environment_app_loads_structural_and_tag_bundles(tmp_path, monkeypatch):
+    structural = tmp_path / "structural"
+    tags = tmp_path / "tags"
+    structural.mkdir()
+    tags.mkdir()
+    for home, model, run_id in (
+        (structural, "m6-form-tags-v2", "structural-run"),
+        (tags, "m7-form-tags-v3", "tag-run"),
+    ):
+        (home / "model.safetensors").write_bytes(b"weights")
+        (home / "temperature.json").write_text('{"choice": 1.0, "noul": 1.0}')
+        (home / "model-manifest.json").write_text(
+            json.dumps(
+                {
+                    "checkpoint": f"/training/checkpoints/{model}/{run_id}/best_model",
+                    "max_length": 1024,
+                    "max_options": 16,
+                    "tags": ["sonnet"],
+                }
+            )
+        )
+    (tags / "tag-thresholds.json").write_text(
+        '{"sonnet": {"threshold": 0.5, "calibrated": true}}'
+    )
+    monkeypatch.setenv("FORM_MODEL_HOME", str(structural))
+    monkeypatch.setenv("FORM_TAG_MODEL_HOME", str(tags))
+    monkeypatch.setenv("FORM_MODEL_DEVICE", "cpu")
+    for prefix in ("FORM_MODEL", "FORM_TAG_MODEL"):
+        for name in ("CHECKPOINT", "TEMPERATURE", "MANIFEST", "MAX_LENGTH", "MAX_OPTIONS", "PHONETIC"):
+            monkeypatch.delenv(f"{prefix}_{name}", raising=False)
+    loaded = []
+
+    def fake_from_pretrained(cls, directory, **kwargs):
+        loaded.append(Path(directory))
+        return FakePredictor()
+
+    monkeypatch.setattr(
+        OptionDebertaPredictor,
+        "from_pretrained",
+        classmethod(fake_from_pretrained),
+    )
+
+    app = create_app_from_env()
+
+    assert loaded == [structural, tags]
+    assert app.state.tag_engine is not None
+    version = TestClient(app).get("/version").json()
+    assert version["routes"]["tags"]["run_id"] == "tag-run"
 
 
 def test_prediction_envelope_uses_question_options_and_omits_targets():
@@ -301,10 +414,11 @@ def test_explainer_is_served_at_root_with_local_assets():
 
     script = app.get("/assets/homepage.js")
     assert script.status_code == 200
-    assert 'fetch("/v1/predict"' in script.text
+    assert '"/v1/predict"' in script.text
     assert "OPEN_COUNT_PATTERNS" in script.text
     assert "RHYME_SCHEME_OPTIONS" in script.text
-    assert "FORM_OPTIONS" in script.text
+    assert "FORM_TAGS" in script.text
+    assert 'fetch(tagRoute ? "/v1/tags" : "/v1/predict"' in script.text
     assert "bracketedChoice" in script.text
     assert "comparisonMode" not in script.text
     assert "choiceBuilder" not in script.text
@@ -333,6 +447,7 @@ def test_openapi_documents_request_and_response_contracts():
         "/version",
         "/v1/predict",
         "/v1/propose",
+        "/v1/tags",
     }
     predict = schema["paths"]["/v1/predict"]["post"]
     assert predict["tags"] == ["Inference"]

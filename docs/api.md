@@ -31,8 +31,9 @@ uv run --no-sync python scripts/export_openapi.py
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/health` | Model readiness, run ID, device, and calibration temperatures |
-| GET | `/version` | Model architecture, runtime limits, and per-artifact SHA-256 hashes |
-| POST | `/v1/predict` | Answer `noul`, `choice`, or `score` questions about one poem |
+| GET | `/version` | Architecture, runtime limits, and per-artifact SHA-256 hashes for both model routes |
+| POST | `/v1/predict` | Answer structural `noul`, `choice`, or `score` questions with M6 |
+| POST | `/v1/tags` | Classify a poem with canonical source-form tags using M7/V3 |
 | POST | `/v1/propose` | Rank form specifications with feasibility and novelty evidence |
 
 Requests and responses use `application/json`. The API does not require training
@@ -83,6 +84,33 @@ observed count is available among the options. These responses have
 `answer_source: "analyzer"`, hard 0/1 distributions, and observed-count evidence.
 Other responses use the calibrated model and have `answer_source: "model"`. The
 illustrative values in documentation are not evaluation claims.
+
+## Canonical form tagging
+
+`POST /v1/tags` uses the separate M7/V3 form-tag model. The optional `request`
+selects mentioned candidate tags; the model input always uses the versioned
+canonical question template, so request wording is not passed through unchanged.
+For explicit control, supply `tags` instead. Omitting both evaluates every tag in
+the bundle and is substantially more expensive than supplying a candidate set.
+
+```bash
+curl -X POST https://turco.appliedpoetics.org/v1/tags \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "poem": "Shall I compare thee to a summer’s day?\n...",
+    "request": "Is this poem a sonnet or a villanelle?",
+    "tags": ["sonnet", "villanelle"]
+  }'
+```
+
+The response includes each raw `true` probability, its calibrated per-tag
+threshold, and an independent acceptance decision. Tags are multi-label rather
+than mutually exclusive classes. Deterministic line-count vetoes reject
+impossible Villanelle and Sestina classifications (19 and 39 nonempty lines,
+respectively), with veto metadata attached to the affected prediction. The
+`prompt_version`, `veto_version`, `route`, and model `run_id` are included for
+provenance. Directory labels remain weak provenance labels, not guaranteed
+literary ground truth.
 
 ## Form proposals
 

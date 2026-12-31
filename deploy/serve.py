@@ -21,9 +21,16 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def download_model() -> None:
-    """Download and verify the bundle unless this container already has it."""
-    model_home = Path(os.environ.get("FORM_MODEL_HOME", "/opt/form-model"))
+def download_model(
+    *,
+    model_home: Path | None = None,
+    archive_key: str | None = None,
+    expected_sha256: str | None = None,
+) -> None:
+    """Download and verify a bundle unless this container already has it."""
+    model_home = model_home or Path(
+        os.environ.get("FORM_MODEL_HOME", "/opt/form-model")
+    )
     manifest = model_home / "model-manifest.json"
     if manifest.is_file():
         print(f"Model bundle already present at {model_home}", flush=True)
@@ -36,10 +43,10 @@ def download_model() -> None:
 
     bucket = os.environ.get("MODEL_BUCKET", "turco-applied-poetics")
     region = os.environ.get("MODEL_REGION", "nyc3")
-    archive_key = os.environ.get(
+    archive_key = archive_key or os.environ.get(
         "MODEL_ARCHIVE_KEY", "development/dist/form-model-m6-tags-v2.tar.gz"
     )
-    expected_sha256 = os.environ.get(
+    expected_sha256 = expected_sha256 or os.environ.get(
         "MODEL_ARCHIVE_SHA256",
         "983cc759fc8dbce63ff6f9b6a92fb6300886ddb30f8c86f3af6d73773941f3d1",
     )
@@ -92,6 +99,22 @@ def download_model() -> None:
 
 def main() -> None:
     download_model()
+    if os.environ.get("FORM_TAG_MODEL_HOME") or os.environ.get(
+        "TAG_MODEL_ARCHIVE_KEY"
+    ):
+        download_model(
+            model_home=Path(
+                os.environ.get("FORM_TAG_MODEL_HOME", "/opt/form-tag-model")
+            ),
+            archive_key=os.environ.get(
+                "TAG_MODEL_ARCHIVE_KEY",
+                "development/dist/form-model-m7-tags-v3.tar.gz",
+            ),
+            expected_sha256=os.environ.get(
+                "TAG_MODEL_ARCHIVE_SHA256",
+                "d35617d2d46571d547f7ea9310cda2cddbfe653fca7400f38aa4408ade21392b",
+            ),
+        )
     from form_model.inference_app import main as serve
 
     serve()

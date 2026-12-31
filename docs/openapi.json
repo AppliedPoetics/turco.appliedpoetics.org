@@ -8,7 +8,7 @@
       "name": "Applied Poetics",
       "url": "https://appliedpoetics.org/"
     },
-    "version": "20261227T001807Z-448e9a050397"
+    "version": "20261230T140554Z-3a20b9148ba3"
   },
   "paths": {
     "/health": {
@@ -110,6 +110,55 @@
           },
           "503": {
             "description": "The M5 proposal service is unavailable."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tags": {
+      "post": {
+        "tags": [
+          "Inference"
+        ],
+        "summary": "Classify a poem with canonical source-form tags",
+        "operationId": "classify_tags_v1_tags_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted source tags with raw probabilities, calibrated thresholds, and deterministic structural vetoes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Classify Tags V1 Tags Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown source tag or invalid inference input."
+          },
+          "503": {
+            "description": "The form-tag model is unavailable."
           },
           "422": {
             "description": "Validation Error",
@@ -232,6 +281,18 @@
             },
             "type": "object",
             "title": "Temperatures"
+          },
+          "routes": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routes"
           }
         },
         "type": "object",
@@ -344,7 +405,7 @@
                 "question_type": "noul"
               }
             ],
-            "run_id": "20261227T001807Z-448e9a050397"
+            "run_id": "20261230T140554Z-3a20b9148ba3"
           }
         ]
       },
@@ -494,6 +555,47 @@
           "options"
         ],
         "title": "QuestionPayload"
+      },
+      "TagRequest": {
+        "properties": {
+          "poem": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Poem"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 135,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "poem"
+        ],
+        "title": "TagRequest"
       },
       "ValidationError": {
         "properties": {

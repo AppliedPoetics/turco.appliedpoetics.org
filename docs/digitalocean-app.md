@@ -1,22 +1,30 @@
 # DigitalOcean App Platform API deployment
 
-This repository deploys the Turco M4/M5/M6 FastAPI service as a single App
-Platform service named `api`. It serves the static model explainer at `/` alongside the
-API. There is no separate static-site, worker, or job component.
+This repository deploys the Turco two-route FastAPI service as a single App
+Platform service named `api`. It serves the static model explainer at `/` alongside
+the API. There is no separate static-site, worker, or job component.
 
-The runtime image downloads this immutable model bundle from DigitalOcean Spaces
-when a container starts:
+The runtime image downloads these immutable model bundles from DigitalOcean
+Spaces when a container starts:
 
 - Space: `turco-applied-poetics` (`nyc3`)
-- Model: `m6-form-tags-v2`
-- Object: `development/dist/form-model-m6-tags-v2.tar.gz`
-- SHA-256: `983cc759fc8dbce63ff6f9b6a92fb6300886ddb30f8c86f3af6d73773941f3d1`
-- Training run: `20261230T140554Z-3a20b9148ba3`
-- Manifest format: `turco-multi-label-tag-model-1.0.0`
-- Inference envelope: maximum 1,024 tokens and 16 options
+- Structural model: `m6-form-tags-v2`
+  - Object: `development/dist/form-model-m6-tags-v2.tar.gz`
+  - SHA-256: `983cc759fc8dbce63ff6f9b6a92fb6300886ddb30f8c86f3af6d73773941f3d1`
+  - Training run: `20261230T140554Z-3a20b9148ba3`
+  - Manifest format: `turco-multi-label-tag-model-1.0.0`
+- Form-tag model: `m7-form-tags-v3`
+  - Object: `development/dist/form-model-m7-tags-v3.tar.gz`
+  - SHA-256: `d35617d2d46571d547f7ea9310cda2cddbfe653fca7400f38aa4408ade21392b`
+  - Training run: `20261230T163428Z-3a20b9148ba3`
+  - Manifest format: `turco-multi-label-tag-model-3.0.0`
+  - Prompt contract: `source-tag-canonical-1.0.0`
+- Inference envelope for each route: maximum 1,024 tokens and 16 options
 
-The loader verifies the archive checksum before extraction. Model weights and
-Space credentials are not stored in Git or in the runtime image.
+The loader verifies both archive checksums before extraction. Model weights and
+Space credentials are not stored in Git or in the runtime image. Structural
+questions remain on M6: V3 is used only for canonical source-form tagging and
+must not replace the structural route.
 
 ## Create or update the app
 
@@ -60,9 +68,10 @@ two minutes if the model is still downloading or loading.
 
 ## API
 
-- `GET /health` — readiness, model run ID, device, and calibration temperatures
-- `GET /version` — immutable model manifest and artifact hashes
-- `POST /v1/predict` — typed poetry questions with probabilities
+- `GET /health` — readiness and run IDs for both model routes
+- `GET /version` — immutable model manifests and artifact hashes for both routes
+- `POST /v1/predict` — typed structural poetry questions using M6
+- `POST /v1/tags` — canonical multi-label form tagging using M7/V3
 - `POST /v1/propose` — M5 form proposals with structural evidence
 
 See `docs/deployment.md` for prediction and proposal request examples.

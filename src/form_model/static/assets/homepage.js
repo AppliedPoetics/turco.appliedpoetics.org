@@ -78,15 +78,14 @@ Petals on a wet, black bough.`,
 
   const RHYME_SCHEME_OPTIONS = choiceOptions(["ABAB", "ABBA", "ABCB", "AABB", "Irregular"]);
 
-  const FORM_OPTIONS = choiceOptions([
-    "Sonnet",
-    "Villanelle",
-    "Pantoum",
-    "Sestina",
-    "Haiku",
-    "Free verse",
-    "Other or irregular",
-  ]);
+  const FORM_TAGS = [
+    "sonnet",
+    "villanelle",
+    "pantoum",
+    "sestina",
+    "haiku",
+    "free-verse",
+  ];
 
   const OPEN_COUNT_PATTERNS = [
     /^How many syllables does line ([1-9]\d*) contain\?$/i,
@@ -113,6 +112,26 @@ Petals on a wet, black bough.`,
     });
   }
 
+  function normalizeFormTag(label) {
+    const normalized = label.toLowerCase().trim().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+    if (["english sonnet", "shakespearean sonnet"].includes(normalized)) return "sonnet";
+    return FORM_TAGS.find((tag) => tag.replace("-", " ") === normalized) || null;
+  }
+
+  function matchingFormTags(text) {
+    const normalized = text.toLowerCase().replace(/[_-]+/g, " ");
+    return FORM_TAGS.filter((tag) => {
+      const display = tag.replace("-", " ");
+      return new RegExp(`\\b${display}\\b`, "i").test(normalized);
+    });
+  }
+
+  function isFormTagQuestion(question) {
+    if (/^(?:Which|What)\b.*\b(?:form|kind|type)\b.*\?$/i.test(question)) return true;
+    return /^(?:Is|Does|Would|Could|Should|Can)\b.*\?$/i.test(question)
+      && matchingFormTags(question).length > 0;
+  }
+
   function bracketedChoice(question) {
     const match = question.match(/\s*\[([^\]]+)]\s*$/);
     if (!match) return null;
@@ -125,7 +144,13 @@ Petals on a wet, black bough.`,
   function buildQuestion(question) {
     const key = `homepage_${Date.now()}`;
     const custom = bracketedChoice(question);
-    if (custom) return { key, ...custom };
+    if (custom) {
+      const tags = custom.options.map((option) => normalizeFormTag(option.text));
+      if (tags.every(Boolean)) {
+        return { key, route: "tags", text: custom.text, tags: [...new Set(tags)] };
+      }
+      return { key, ...custom };
+    }
 
     for (const pattern of OPEN_COUNT_PATTERNS) {
       const match = question.match(pattern);
@@ -145,8 +170,14 @@ Petals on a wet, black bough.`,
     if (/\brhyme (?:scheme|pattern)\b/i.test(question)) {
       return { key, type: "choice", text: question, options: RHYME_SCHEME_OPTIONS };
     }
-    if (/^(?:Which|What)\b.*\b(?:form|kind|type)\b.*\?$/i.test(question)) {
-      return { key, type: "choice", text: question, options: FORM_OPTIONS };
+    if (isFormTagQuestion(question)) {
+      const matches = matchingFormTags(question);
+      return {
+        key,
+        route: "tags",
+        text: question,
+        tags: matches.length ? matches : FORM_TAGS,
+      };
     }
     return { key, type: "noul", text: question, options: TRUE_FALSE_OPTIONS };
   }
@@ -212,6 +243,33 @@ Petals on a wet, black bough.`,
     chatLog.scrollTop = chatLog.scrollHeight;
   }
 
+  function displayTag(tag) {
+    return tag.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  }
+
+  function addTagAnswer(result) {
+    const accepted = (result.predictions || []).filter((item) => item.accepted);
+    const primary = accepted[0];
+    const message = addMessage("assistant", "");
+    const answer = document.createElement("strong");
+    answer.className = "turco-chat-message__answer";
+    answer.textContent = primary
+      ? `${displayTag(primary.tag)} · ${formatPercent(primary.probability)}`
+      : "Other or irregular · —";
+    message.append(answer);
+
+    const meta = document.createElement("small");
+    meta.className = "turco-chat-message__meta";
+    const probabilities = (result.predictions || [])
+      .map((item) => `${displayTag(item.tag)} ${formatPercent(item.probability)}`)
+      .join(" · ");
+    meta.textContent = probabilities
+      ? `M7 canonical tag reading · ${probabilities}`
+      : "No tag predictions returned";
+    message.append(meta);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
   function setPending(value) {
     pending = value;
     askButton.disabled = value;
@@ -256,17 +314,28 @@ Petals on a wet, black bough.`,
     const pendingMessage = addMessage("assistant", "Reading the structure…");
 
     try {
-      const response = await fetch("/v1/predict", {
+      const tagRoute = requestQuestion.route === "tags";
+      const response = await fetch(tagRoute ? "/v1/tags" : "/v1/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({
+        body: JSON.stringify(tagRoute ? {
+          poem: poem.text,
+          request: requestQuestion.text,
+          tags: requestQuestion.tags,
+        } : {
           poem: poem.text,
           questions: [requestQuestion],
         }),
       });
       if (!response.ok) throw new Error(`Turco returned ${response.status}`);
       const result = await response.json();
+      if (tagRoute) {
+        if (!Array.isArray(result.predictions)) throw new Error("Turco returned no tag predictions");
+        pendingMessage.remove();
+        addTagAnswer(result);
+        return;
+      }
       const prediction = result.predictions?.[0];
       if (!prediction) throw new Error("Turco returned no prediction");
       pendingMessage.remove();
